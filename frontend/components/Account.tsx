@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import Brand from "./Brand";
-import { auth, roles } from "../lib/api";
+import { api, auth, roles, workspacePath } from "../lib/api";
 type Values = {
   email: string;
   password: string;
@@ -56,7 +56,7 @@ export default function Account({
           password: v.password,
         });
         if (error) throw error;
-        router.push("/workspace");
+        router.replace(workspacePath(await api("/me")));
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to sign in.");

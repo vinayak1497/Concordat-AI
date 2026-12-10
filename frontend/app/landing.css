@@ -31,7 +31,7 @@
 /*  Landing scope                                                      */
 /* ------------------------------------------------------------------ */
 
-.lp {
+.lp, .account, .desk {
   --ink: #141414;
   --muted: #707070;
   --faint: #adadad;
@@ -48,6 +48,8 @@
   --amber: #f59e0b;
   --violet: #635bff;
   --lime: #ccff00;
+}
+.lp {
   position: relative;
   overflow-x: clip;
   background: var(--paper);

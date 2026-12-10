@@ -1,0 +1,32 @@
+/* Use the shared palette and Switzer face supplied by the landing page. */
+body:has(.account), body:has(.desk) {background:#f7f7f7}
+.account,.desk {font-family:Switzer,"Inter Variable",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.account {margin:clamp(24px,7vh,80px) auto;max-width:520px;padding:18px}
+.account>.brand {display:flex;justify-content:center}
+.account section {padding:clamp(22px,4vw,38px);background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 32px #14141408}
+.account h1,.workspace h1 {font-weight:600;letter-spacing:-.045em;line-height:1.06}
+.account section>p {font-size:15px;line-height:1.5}
+.account form>.button {width:100%;margin-top:6px}
+.account form>a {text-align:center}
+:is(.account,.desk) :is(input,textarea,select) {border:1px solid var(--line-strong);border-radius:9px;background:var(--paper);min-height:40px}
+:is(.account,.desk) :is(input,textarea,select):focus-visible {outline:2px solid var(--blue);outline-offset:2px}
+:is(.account,.desk) .button {border-radius:999px}
+:is(.account,.desk) .button.blue {background:var(--ink);color:white}
+:is(.account,.desk) .button.outline {border-color:var(--line-strong);background:var(--paper)}
+.desk {background:var(--soft)}
+.desk .sidebar {background:var(--paper);border-color:var(--line);padding:24px 16px}
+.sidebar .brand {padding:0 8px}
+.sidebar nav {gap:5px}
+.sidebar nav button {border-radius:10px}
+.sidebar nav button.active {background:var(--blue-soft);color:var(--blue-dark)}
+.sidebar button:hover {background:var(--soft-2)}
+.workspace {max-width:1540px;width:100%;margin-inline:auto}
+.workspace header {border-bottom:1px solid var(--line);padding:2px 0 18px}
+.workspace .panel,.workspace .metrics>div {background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 8px #14141404}
+.workspace .metrics>div {padding:16px 19px}
+.workspace .metrics strong {font-weight:550;font-size:34px;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.workspace .datatable th {background:var(--soft);font-size:12px}
+.workspace .datatable td {font-size:14px}
+.workspace .datatable tbody tr:hover {background:#fafafa}
+.workspace .badge {border-radius:999px}
+@media(max-width:720px){.desk .sidebar{padding:12px}.workspace header{align-items:flex-start;gap:12px}.workspace .metrics>div{min-width:110px}}

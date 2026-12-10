@@ -95,18 +95,19 @@ def required(trade):
     return COMMON + SCHEMAS.get(trade.get("instrument"), "").split()
 
 
-def compare(internal, external):
+def compare(internal, external, fx_rate_tolerance="0", version=1):
     rows = []
     for field in required(internal):
         a, b = internal.get(field), external.get(field)
         delta = None
+        tolerance = Decimal(fx_rate_tolerance) if field in {"near_rate","far_rate","forward_rate","spot_rate"} else Decimal(0)
         if a is None or b is None:
             status = "MISSING"
         elif field in NUMERIC:
             with localcontext() as ctx:
                 ctx.prec = 60
                 delta = format(number(b) - number(a), "f")
-            status = "MATCHED" if Decimal(delta) == 0 else "MISMATCH"
+            status = "MATCHED" if abs(Decimal(delta)) <= tolerance else "MISMATCH"
         else:
             status = "MATCHED" if a == b else "MISMATCH"
         rows.append(
@@ -116,7 +117,7 @@ def compare(internal, external):
                 external=b,
                 delta=delta,
                 status=status,
-                rule="Exact / v1",
+                rule=(f"Absolute tolerance {tolerance}" if tolerance else "Exact")+f" / v{version}",
                 evidence=field,
             )
         )

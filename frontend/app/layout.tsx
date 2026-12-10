@@ -3,6 +3,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/geist-mono";
 import "./style.css";
 import "./landing.css";
+import "./desk-theme.css";
 
 export const metadata: Metadata = {
   title: "Concordat AI | Trade confirmation and matching",

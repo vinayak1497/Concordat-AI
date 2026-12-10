@@ -1,5 +1,8 @@
 "use client";
 import { TermsEditor } from "./TermsEditor";
+import PolicyPanel from "./PolicyPanel";
+import {usePathname,useRouter} from "next/navigation";
+import {workspacePath} from "../lib/api";
 import { useState, useEffect, useRef } from "react";
 import {
   QueryClient,
@@ -98,12 +101,14 @@ const icons = {
   Approvals: ClipboardCheck,
   Reports: ChartNoAxesCombined,
   Integrations: Database,
+  Policies: ClipboardCheck,
   Learning: History,
   Users,
   Activity: History,
 };
 type Page = keyof typeof icons;
 function Desk() {
+  const pathname = usePathname(), router = useRouter();
   const client = useQueryClient();
   const [page, setPage] = useState<Page>("Overview"),
     [item, setItem] = useState<Row | null>(null),
@@ -130,6 +135,7 @@ function Desk() {
     mgr = u?.role === "operations_manager";
   const path: Record<Page, string> = {
     Integrations: "/integrations",
+    Policies: "/policies",
     Learning: "/learning",
     Overview: "/overview",
     "Trade blotter":
@@ -149,13 +155,13 @@ function Desk() {
   });
   const items = list.data;
   const navigation: Page[] = admin
-    ? ["Overview", "Users", "Integrations", "Learning", "Activity"]
+    ? ["Overview", "Users", "Policies", "Integrations", "Learning", "Activity"]
     : [
         "Overview",
         "Trade blotter",
         "Confirmation inbox",
         "Matching workbench",
-        ...(mgr ? (["Approvals", "Reports"] as Page[]) : []),
+        ...(mgr ? (["Approvals", "Policies", "Reports"] as Page[]) : []),
         "Activity",
       ];
   async function act(fn: () => Promise<unknown>, message: string) {
@@ -218,7 +224,11 @@ function Desk() {
       })
       .catch(() => {});
   }, []);
-  if (me.isPending)
+  const destination = u ? workspacePath(u) : null;
+  useEffect(() => {
+    if (destination && destination !== pathname) router.replace(destination);
+  }, [destination, pathname, router]);
+  if (me.isPending || (destination && destination !== pathname))
     return <main className="account">Loading your workspace…</main>;
   if (!u || !allowed)
     return (
@@ -309,7 +319,7 @@ function Desk() {
             {u.full_name} · {roles[u.role as keyof typeof roles]}
           </span>
         </header>
-        <h1>{page}</h1>
+        <h1>{admin && page === "Overview" ? "Administrator dashboard" : page}</h1>
         <div aria-live="polite">
           {busy && <p>Working…</p>}
           {msg && <p className="success">{msg}</p>}
@@ -409,6 +419,8 @@ function Desk() {
             <>
               {list.isPending ? (
                 <p>Loading records…</p>
+              ) : page === "Policies" && items ? (
+                <PolicyPanel key={items.active.version} active={items.active} changes={items.changes} admin={admin} act={act}/>
               ) : page === "Integrations" ? (
                 <section className="panel">
                   <Table data={arr} cols={["service", "status"]} />

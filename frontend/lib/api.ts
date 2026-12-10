@@ -43,3 +43,8 @@ export const roles = {
   operations_manager: "Operations manager",
   administrator: "Administrator",
 };
+export function workspacePath(profile: {status: string; role: string | null}) {
+  return profile.status === "APPROVED" && profile.role === "administrator"
+    ? "/admin"
+    : "/workspace";
+}

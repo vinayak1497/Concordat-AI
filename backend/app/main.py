@@ -17,6 +17,7 @@ from .limits import RequestLimits
 from .reports import register
 from . import automation
 from . import admin_views, intake
+from . import policy
 from starlette.concurrency import run_in_threadpool
 
 app = FastAPI(title="Concordat AI", version="1.0")
@@ -31,6 +32,7 @@ P = "/api/v1"
 register(app, P)
 automation.register(app, P)
 admin_views.register(app, P)
+policy.register(app,P)
 
 
 @app.exception_handler(ValueError)

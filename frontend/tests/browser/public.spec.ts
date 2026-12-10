@@ -1,19 +1,11 @@
 import { expect, test } from "@playwright/test";
-test("desktop comparison and navigation", async ({ page }) => {
+test("desktop landing leads to workspace login", async ({ page }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Every trade\.\s*Verified\./ }),
+    page.getByRole("heading", { name: /Every Trade\.\s*in Concordat/i }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Compare corrected confirmation" })
-    .click();
-  await expect(page.getByText("All fields match")).toBeVisible();
-  await page
-    .getByRole("button", { name: "View original confirmation" })
-    .click();
-  await expect(page.getByText("INR 250,000")).toBeVisible();
-  await page.getByRole("link", { name: "Explore platform" }).click();
-  await expect(page).toHaveURL(/#workflow/);
+  await page.getByRole("link", { name: "Log in",exact:true }).first().click();
+  await expect(page).toHaveURL(/\/login$/);
 });
 test("mobile registration and protected redirect", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -23,9 +15,9 @@ test("mobile registration and protected redirect", async ({ page }) => {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBeTruthy();
-  await page.getByRole("link", { name: "Get started" }).first().click();
+  await page.getByRole("link", { name: "Start for free" }).first().click();
   await expect(page.getByLabel("Requested role")).toBeVisible();
-  await page.goto("/workspace");
+  await page.goto("/admin");
   await expect(page).toHaveURL(/login/);
   await expect(page.getByLabel("Work email")).toBeVisible();
 });

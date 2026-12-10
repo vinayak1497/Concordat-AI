@@ -19,7 +19,7 @@ test("analyst and manager resolve a new confirmation through the deployed UI", a
       .getByLabel("Password", { exact: true })
       .fill(accounts[role].password);
     await p.getByRole("button", { name: "Log in", exact: true }).click();
-    await expect(p.getByRole("heading", { name: "Overview" })).toBeVisible({
+    await expect(p.getByRole("heading", { name: role==="administrator" ? "Administrator dashboard" : "Overview" })).toBeVisible({
       timeout: 30000,
     });
     return p;

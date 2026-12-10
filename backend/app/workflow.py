@@ -6,9 +6,11 @@ from .finance import compare, priority, validate_terms
 from .linkage import rank, identify
 from .services import explain
 from .settings import settings
+from . import policy
 
 
 class State(TypedDict, total=False):
+    rules: dict
     terms: dict
     candidates: list
     forced: str
@@ -22,15 +24,16 @@ class State(TypedDict, total=False):
 
 
 def match(s):
+    rules=s.get("rules") or policy.default()
     ranked = rank(s["terms"], s["candidates"])
     status = identify(
-        ranked, settings().matching_min_score, settings().matching_min_margin
+        ranked, rules["policy"]["min_score"], rules["policy"]["min_margin"]
     )
     selected_id = s.get("forced") or (
         ranked[0]["id"] if status == "IDENTIFIED" else None
     )
     selected = next((r for r in s["candidates"] if str(r["id"]) == selected_id), {})
-    rows = compare(selected["terms"], s["terms"]) if selected else []
+    rows = compare(selected["terms"], s["terms"],rules["policy"]["fx_rate_tolerance"],rules["version"]) if selected else []
     issues = validate_terms(s["terms"])
     if selected:
         status = (
@@ -55,7 +58,8 @@ def graph():
         "assess_risk",
         lambda s: {
             "risk": priority(
-                s["selected"].get("terms", s["terms"]), s["terms"], s["rows"]
+                s["selected"].get("terms", s["terms"]), s["terms"], s["rows"],
+                counterparty_risk=s["rules"]["policy"]["counterparty_risks"].get(s["terms"].get("counterparty"),50)
             )
         },
     )
@@ -94,13 +98,13 @@ def assess(c, org, terms, forced=None):
         if all(r["id"] != row["id"] for r in candidates):
             candidates.append(row)
     result = graph().invoke(
-        dict(terms=terms, candidates=candidates, forced=str(forced) if forced else ""),
+        dict(terms=terms, candidates=candidates, forced=str(forced) if forced else "",rules=policy.active(c,org)),
         {"recursion_limit": 8},
     )
     return (
         result["outcome"],
         result["selected"].get("id"),
-        {k: result[k] for k in ("ranked", "rows", "issues", "risk", "advice")},
+        {k: result[k] for k in ("ranked", "rows", "issues", "risk", "advice","rules")},
     )
 
 

@@ -101,7 +101,7 @@ export default function Workbench({
             </p>
           ))}
           <p>
-            <small>Exact financial comparison · Rule v1</small>
+            <small>Financial comparison · Rule v{r.rules?.version??1}</small>
           </p>
         </section>
         <section className="panel stack">
