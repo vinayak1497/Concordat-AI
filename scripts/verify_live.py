@@ -25,7 +25,9 @@ def run(base):
     def req(role,path,method="GET",expected=200,**kw):
         h={"Authorization":"Bearer "+jwt[role]} if role else {}
         r=client.request(method,base.rstrip("/")+"/api/v1"+path,headers=h,**kw)
-        if r.status_code!=expected: raise AssertionError(f"{method} {path}: expected {expected}, received {r.status_code}; "+str(r.json().get("detail",""))[:140])
+        if r.status_code!=expected:
+            detail=r.json().get("detail","") if r.headers.get("content-type","").startswith("application/json") else "Service returned a non-JSON response"
+            raise AssertionError(f"{method} {path}: expected {expected}, received {r.status_code}; {str(detail)[:140]}")
         return r.json()
     a,m,admin="analyst","operations_manager","administrator"
     req(None,"/me",expected=401);req(a,"/trades",expected=403)

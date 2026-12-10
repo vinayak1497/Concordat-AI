@@ -103,7 +103,7 @@ def queue(user): return "concordat_"+str(user["org"]).replace("-","")
 async def upload(file:UploadFile,user=Depends(analyst)):
     name,ext,data=await read_upload(file)
     sha=hashlib.sha256(data).hexdigest();docid=uuid.uuid4()
-    path=f"{user['org']}/{docid}{ext}"
+    path=f"{user['org']}/{sha}{ext}"
     with db.engine().begin() as c:
         doc=db.one(c,"insert into concordat.documents(id,org,owner_id,name,sha,path) values(:id,:org,:owner,:name,:sha,:path) on conflict(org,sha) do nothing returning id",id=docid,org=user["org"],owner=user["id"],name=name,sha=sha,path=path)
         if not doc:
@@ -111,7 +111,7 @@ async def upload(file:UploadFile,user=Depends(analyst)):
             return {"state":"DUPLICATE"}
         services.save(settings().storage_external_bucket,path,data,TYPES[ext])
         db.one(c,"select pgmq.send(:q,cast(:msg as jsonb))",q=queue(user),msg=json.dumps({"id":str(docid)}))
-        db.event(c,user,"document.received",docid,name=name)
+        db.event(c,user,"document.received",docid,filename=name)
     return {"id":docid,"state":"QUEUED"}
 
 @app.get(P+"/documents")
