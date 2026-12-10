@@ -13,10 +13,12 @@ from .finance import normalize,validate_terms,SCHEMAS
 from .oms import simulated
 from .security import profile,analyst,manager,admin,desk,approved
 from .settings import settings
+from .reports import register
 
 app=FastAPI(title="Concordat AI",version="1.0")
 app.add_middleware(CORSMiddleware,allow_origins=settings().cors_allowed_origins,allow_methods=["GET","POST","PATCH"],allow_headers=["Authorization","Content-Type"])
 P="/api/v1"
+register(app,P)
 
 @app.exception_handler(ValueError)
 def invalid(request,exc): return JSONResponse({"detail":str(exc)[:240]},422)

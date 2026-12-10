@@ -1,0 +1,35 @@
+{
+  "internal": {
+    "reference": "CITI-FX-1001",
+    "instrument": "FX Forward",
+    "counterparty": "HSBC",
+    "trade_date": "2026-12-09",
+    "settlement_date": "2026-12-11",
+    "settlement_instruction": "SSI-USDINR-01",
+    "buy_currency": "USD",
+    "sell_currency": "INR",
+    "buy_amount": "1000000",
+    "forward_rate": "85.20",
+    "sell_amount": "85200000"
+  },
+  "external": {
+    "reference": "HSBC-FX-8902",
+    "instrument": "FX Forward",
+    "counterparty": "HSBC",
+    "trade_date": "2026-12-09",
+    "settlement_date": "2026-12-11",
+    "settlement_instruction": "SSI-USDINR-01",
+    "buy_currency": "USD",
+    "sell_currency": "INR",
+    "buy_amount": "1000000",
+    "forward_rate": "85.45",
+    "sell_amount": "85450000"
+  },
+  "outcome": "UNMATCHED",
+  "differences": [
+    "sell_amount",
+    "forward_rate"
+  ],
+  "disputed_amount": "250000",
+  "currency": "INR"
+}

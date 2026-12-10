@@ -1,0 +1,11 @@
+Reference: HSBC-FX-8902
+Instrument: FX Forward
+Counterparty: HSBC
+Trade Date: 2026-12-09
+Settlement Date: 2026-12-11
+Settlement Instruction: SSI-USDINR-01
+Buy Currency: USD
+Sell Currency: INR
+Buy Amount: 1000000
+Forward Rate: 85.45
+Sell Amount: 85450000
