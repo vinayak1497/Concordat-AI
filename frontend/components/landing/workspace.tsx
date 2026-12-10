@@ -65,10 +65,10 @@ function Stat({ label, value, sub, tone, start, delay }: {
 }) {
   const count = useCount(value, start);
   const colors = {
-    ink: "text-[#141414]",
-    green: "text-[#0d7a3b]",
-    red: "text-[#b3262a]",
-    blue: "text-[#0052d9]",
+    ink: "text-[#141414] dark:text-night-ink",
+    green: "text-[#0d7a3b] dark:text-night-green",
+    red: "text-[#b3262a] dark:text-night-red",
+    blue: "text-[#0052d9] dark:text-night-blue",
   } as const;
   const bars = {
     ink: "#141414",
@@ -85,13 +85,13 @@ function Stat({ label, value, sub, tone, start, delay }: {
       className="lp-dash-stat relative overflow-hidden"
     >
       <span className="absolute left-0 top-0 h-full w-[2px]" style={{ background: bars[tone] }} />
-      <p className="text-[8px] font-medium uppercase tracking-[0.08em] text-[#9a9a9a]">{label}</p>
+      <p className="text-[8px] font-medium uppercase tracking-[0.08em] text-[#9a9a9a] dark:text-night-muted">{label}</p>
       <div className="mt-1 flex items-end justify-between gap-2">
         <span className={cn("text-[22px] font-semibold leading-none tracking-[-0.055em] tabular-nums", colors[tone])}>
           {count.toLocaleString("en-US")}
         </span>
-        <span className="mb-0.5 flex items-center gap-0.5 text-[7px] text-[#9a9a9a]">
-          {tone === "green" ? <TrendingUp className="h-2.5 w-2.5 text-[#12a150]" /> : null}
+        <span className="mb-0.5 flex items-center gap-0.5 text-[7px] text-[#9a9a9a] dark:text-night-muted">
+          {tone === "green" ? <TrendingUp className="h-2.5 w-2.5 text-[#12a150] dark:text-night-green" /> : null}
           {sub}
         </span>
       </div>
@@ -173,24 +173,24 @@ export default function Workspace() {
           <Reveal y={34} delay={0.08}>
             <div className="mx-auto max-w-[1060px] rounded-[26px] border border-white/10 bg-white/[0.06] p-2 shadow-[0_50px_100px_-40px_rgba(0,0,0,0.9)] backdrop-blur-sm sm:p-3">
               <div className="lp-dashboard">
-                <div className="flex h-11 items-center justify-between gap-3 border-b border-[#ededed] px-3">
+                <div className="flex h-11 items-center justify-between gap-3 border-b border-[#ededed] dark:border-night-line px-3">
                   <div className="flex items-center gap-2.5">
                     <ConcordatMark size={22} />
-                    <span className="text-[11px] font-semibold tracking-[-0.04em] text-[#141414]">Concordat <span className="font-normal text-[#9a9a9a]">AI</span></span>
-                    <span className="h-3 w-px bg-[#ededed]" />
-                    <span className="text-[8px] font-medium uppercase tracking-[0.08em] text-[#9a9a9a]">Operations</span>
+                    <span className="text-[11px] font-semibold tracking-[-0.04em] text-[#141414] dark:text-night-ink">Concordat <span className="font-normal text-[#9a9a9a] dark:text-night-muted">AI</span></span>
+                    <span className="h-3 w-px bg-[#ededed] dark:bg-night-raised" />
+                    <span className="text-[8px] font-medium uppercase tracking-[0.08em] text-[#9a9a9a] dark:text-night-muted">Operations</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="hidden h-6 items-center gap-1.5 rounded-md border border-[#ededed] bg-[#fbfbfb] px-2 text-[8px] text-[#a4a4a4] sm:flex">
+                    <span className="hidden h-6 items-center gap-1.5 rounded-md border border-[#ededed] dark:border-night-line bg-[#fbfbfb] dark:bg-night-card px-2 text-[8px] text-[#a4a4a4] dark:text-night-muted sm:flex">
                       <Search className="h-2.5 w-2.5" /> Search trades, references…
                     </span>
-                    <span className="grid h-6 w-6 place-items-center rounded-md border border-[#ededed] text-[#8a8a8a]"><Bell className="h-3 w-3" /></span>
+                    <span className="grid h-6 w-6 place-items-center rounded-md border border-[#ededed] dark:border-night-line text-[#8a8a8a] dark:text-night-muted"><Bell className="h-3 w-3" /></span>
                     <Avatar initials="AR" color="#0066ff" size={22} />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-[1fr] sm:grid-cols-[142px_1fr]">
-                  <aside className="hidden border-r border-[#ededed] bg-[#fbfbfb] p-2 sm:block">
+                  <aside className="hidden border-r border-[#ededed] dark:border-night-line bg-[#fbfbfb] dark:bg-night-card p-2 sm:block">
                     <div className="space-y-0.5">
                       {[
                         [LayoutDashboard, "Overview", true],
@@ -202,14 +202,14 @@ export default function Workspace() {
                       ].map(([Icon, label, active]) => {
                         const I = Icon as React.ComponentType<{ className?: string }>;
                         return (
-                          <div key={String(label)} className={cn("flex items-center gap-2 rounded-md px-2 py-[7px] text-[8.5px] font-medium", active ? "bg-[#141414] text-white" : "text-[#7a7a7a]")}>
+                          <div key={String(label)} className={cn("flex items-center gap-2 rounded-md px-2 py-[7px] text-[8.5px] font-medium", active ? "bg-[#141414] text-white" : "text-[#7a7a7a] dark:text-night-body")}>
                             <I className="h-3 w-3" /> {label as string}
-                            {label === "Approvals" ? <span className="ml-auto rounded-full bg-[#fff4df] px-1 py-0.5 font-mono text-[6px] text-[#a66200]">3</span> : null}
+                            {label === "Approvals" ? <span className="ml-auto rounded-full bg-[#fff4df] dark:bg-night-amber-soft px-1 py-0.5 font-mono text-[6px] text-[#a66200] dark:text-night-amber">3</span> : null}
                           </div>
                         );
                       })}
                     </div>
-                    <p className="lp-mono px-2 pb-1 pt-3 text-[6.5px] text-[#b0b0b0]">Administration</p>
+                    <p className="lp-mono px-2 pb-1 pt-3 text-[6.5px] text-[#b0b0b0] dark:text-night-muted">Administration</p>
                     <div className="space-y-0.5">
                       {[
                         [UsersRound, "Users"],
@@ -218,30 +218,30 @@ export default function Workspace() {
                       ].map(([Icon, label]) => {
                         const I = Icon as React.ComponentType<{ className?: string }>;
                         return (
-                          <div key={String(label)} className="flex items-center gap-2 rounded-md px-2 py-[7px] text-[8.5px] text-[#8a8a8a]">
+                          <div key={String(label)} className="flex items-center gap-2 rounded-md px-2 py-[7px] text-[8.5px] text-[#8a8a8a] dark:text-night-muted">
                             <I className="h-3 w-3" /> {label as string}
                           </div>
                         );
                       })}
                     </div>
-                    <div className="mt-8 rounded-lg border border-[#ededed] bg-white p-2">
+                    <div className="mt-8 rounded-lg border border-[#ededed] dark:border-night-line bg-white dark:bg-night-card p-2">
                       <div className="flex items-center gap-1.5">
-                        <ShieldCheck className="h-3 w-3 text-[#12a150]" />
-                        <span className="text-[7.5px] font-medium text-[#3f3f3f]">Approved desk</span>
+                        <ShieldCheck className="h-3 w-3 text-[#12a150] dark:text-night-green" />
+                        <span className="text-[7.5px] font-medium text-[#3f3f3f] dark:text-night-ink">Approved desk</span>
                       </div>
-                      <p className="mt-1 text-[6.5px] leading-3 text-[#a4a4a4]">Role: Operations Manager</p>
+                      <p className="mt-1 text-[6.5px] leading-3 text-[#a4a4a4] dark:text-night-muted">Role: Operations Manager</p>
                     </div>
                   </aside>
 
                   <div className="min-w-0 p-2.5 sm:p-3">
                     <div className="flex flex-wrap items-end justify-between gap-2">
                       <div>
-                        <p className="text-[13px] font-medium tracking-[-0.03em] text-[#141414]">Operations overview</p>
-                        <p className="mt-0.5 text-[8px] text-[#9a9a9a]">Synthetic desk · 10 Dec 2026</p>
+                        <p className="text-[13px] font-medium tracking-[-0.03em] text-[#141414] dark:text-night-ink">Operations overview</p>
+                        <p className="mt-0.5 text-[8px] text-[#9a9a9a] dark:text-night-muted">Synthetic desk · 10 Dec 2026</p>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <Status tone="green">Live demo</Status>
-                        <span className="rounded-md border border-[#ededed] px-1.5 py-1 font-mono text-[7px] text-[#8a8a8a]">Settlement T+2</span>
+                        <span className="rounded-md border border-[#ededed] dark:border-night-line px-1.5 py-1 font-mono text-[7px] text-[#8a8a8a] dark:text-night-muted">Settlement T+2</span>
                       </div>
                     </div>
 
@@ -253,13 +253,13 @@ export default function Workspace() {
                     </div>
 
                     <div className="mt-2 grid gap-2 lg:grid-cols-[1.35fr_0.65fr]">
-                      <div className="rounded-[10px] border border-[#ededed] bg-white p-2.5">
+                      <div className="rounded-[10px] border border-[#ededed] dark:border-night-line bg-white dark:bg-night-card p-2.5">
                         <div className="flex items-center justify-between">
                           <div>
-                            <p className="text-[8.5px] font-medium text-[#3f3f3f]">Matching activity</p>
-                            <p className="mt-0.5 text-[7px] text-[#a4a4a4]">Documents processed · last 7 days</p>
+                            <p className="text-[8.5px] font-medium text-[#3f3f3f] dark:text-night-ink">Matching activity</p>
+                            <p className="mt-0.5 text-[7px] text-[#a4a4a4] dark:text-night-muted">Documents processed · last 7 days</p>
                           </div>
-                          <span className="flex items-center gap-1 font-mono text-[8px] font-medium text-[#0d7a3b]">
+                          <span className="flex items-center gap-1 font-mono text-[8px] font-medium text-[#0d7a3b] dark:text-night-green">
                             <ArrowUpRight className="h-2.5 w-2.5" /> 93.1%
                           </span>
                         </div>
@@ -275,26 +275,26 @@ export default function Workspace() {
                                 animate={inView ? { height: `${item.value}%` } : undefined}
                                 transition={{ duration: 0.7, delay: 0.25 + index * 0.055, ease }}
                               />
-                              <span className="text-[6px] uppercase tracking-[0.06em] text-[#b0b0b0]">{item.day}</span>
+                              <span className="text-[6px] uppercase tracking-[0.06em] text-[#b0b0b0] dark:text-night-muted">{item.day}</span>
                             </div>
                           ))}
                         </div>
                       </div>
 
-                      <div className="rounded-[10px] border border-[#ededed] bg-white p-2.5">
+                      <div className="rounded-[10px] border border-[#ededed] dark:border-night-line bg-white dark:bg-night-card p-2.5">
                         <div className="flex items-center justify-between">
-                          <p className="text-[8.5px] font-medium text-[#3f3f3f]">Settlement deadlines</p>
-                          <span className="lp-mono text-[6.5px] text-[#b0b0b0]">9 pending</span>
+                          <p className="text-[8.5px] font-medium text-[#3f3f3f] dark:text-night-ink">Settlement deadlines</p>
+                          <span className="lp-mono text-[6.5px] text-[#b0b0b0] dark:text-night-muted">9 pending</span>
                         </div>
                         <div className="mt-1.5 space-y-1.5">
                           {deadlines.map(([ref, date, time, width, color]) => (
                             <div key={String(ref)}>
                               <div className="flex items-center justify-between">
-                                <span className="font-mono text-[7px] font-medium text-[#3f3f3f]">{ref}</span>
-                                <span className="font-mono text-[6.5px] text-[#8a8a8a]">{date}</span>
+                                <span className="font-mono text-[7px] font-medium text-[#3f3f3f] dark:text-night-ink">{ref}</span>
+                                <span className="font-mono text-[6.5px] text-[#8a8a8a] dark:text-night-muted">{date}</span>
                               </div>
                               <div className="mt-1 flex items-center gap-1.5">
-                                <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#f1f1f1]">
+                                <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#f1f1f1] dark:bg-night-raised">
                                   <motion.span
                                     className="block h-full rounded-full"
                                     style={{ background: color as string }}
@@ -303,34 +303,34 @@ export default function Workspace() {
                                     transition={{ duration: 0.7, delay: 0.4, ease }}
                                   />
                                 </span>
-                                <span className="w-8 text-right font-mono text-[6.5px] text-[#7a7a7a]">{time}</span>
+                                <span className="w-8 text-right font-mono text-[6.5px] text-[#7a7a7a] dark:text-night-body">{time}</span>
                               </div>
                             </div>
                           ))}
                         </div>
-                        <div className="mt-2 flex items-center gap-1 rounded-md bg-[#fdecec] px-1.5 py-1 text-[6.5px] font-medium text-[#b3262a]">
+                        <div className="mt-2 flex items-center gap-1 rounded-md bg-[#fdecec] dark:bg-night-red-soft px-1.5 py-1 text-[6.5px] font-medium text-[#b3262a] dark:text-night-red">
                           <Clock3 className="h-2 w-2" /> FX-1001 within 24 hours
                         </div>
                       </div>
                     </div>
 
-                    <div className="mt-2 rounded-[10px] border border-[#ededed] bg-white">
-                      <div className="flex items-center justify-between border-b border-[#f2f2f2] px-2.5 py-1.5">
+                    <div className="mt-2 rounded-[10px] border border-[#ededed] dark:border-night-line bg-white dark:bg-night-card">
+                      <div className="flex items-center justify-between border-b border-[#f2f2f2] dark:border-night-line px-2.5 py-1.5">
                         <div className="flex items-center gap-1.5">
-                          <p className="text-[8.5px] font-medium text-[#3f3f3f]">Priority exceptions</p>
-                          <span className="rounded-full bg-[#fdecec] px-1 py-0.5 font-mono text-[6px] text-[#b3262a]">12</span>
+                          <p className="text-[8.5px] font-medium text-[#3f3f3f] dark:text-night-ink">Priority exceptions</p>
+                          <span className="rounded-full bg-[#fdecec] dark:bg-night-red-soft px-1 py-0.5 font-mono text-[6px] text-[#b3262a] dark:text-night-red">12</span>
                         </div>
-                        <span className="flex items-center gap-0.5 text-[7px] text-[#8a8a8a]">View all <ChevronRight className="h-2 w-2" /></span>
+                        <span className="flex items-center gap-0.5 text-[7px] text-[#8a8a8a] dark:text-night-muted">View all <ChevronRight className="h-2 w-2" /></span>
                       </div>
-                      <div className="grid grid-cols-[48px_1fr_58px_44px_38px] gap-1 px-2.5 py-1 text-[6px] uppercase tracking-[0.07em] text-[#b0b0b0]">
+                      <div className="grid grid-cols-[48px_1fr_58px_44px_38px] gap-1 px-2.5 py-1 text-[6px] uppercase tracking-[0.07em] text-[#b0b0b0] dark:text-night-muted">
                         <span>Trade</span><span>Counterparty</span><span className="text-right">Difference</span><span className="text-right">Deadline</span><span className="text-right">State</span>
                       </div>
                       {exceptions.map(([ref, cp, diff, deadline, state, tone]) => (
-                        <div key={ref} className="grid grid-cols-[48px_1fr_58px_44px_38px] items-center gap-1 border-t border-[#f5f5f5] px-2.5 py-[5px] text-[7px]">
-                          <span className="font-mono font-medium text-[#262626]">{ref}</span>
-                          <span className="truncate text-[#7a7a7a]">{cp}</span>
-                          <span className={cn("text-right font-mono", diff === "Unquantified" ? "text-[#a66200]" : "text-[#b3262a]")}>{diff}</span>
-                          <span className="text-right font-mono text-[#7a7a7a]">{deadline}</span>
+                        <div key={ref} className="grid grid-cols-[48px_1fr_58px_44px_38px] items-center gap-1 border-t border-[#f5f5f5] dark:border-night-line px-2.5 py-[5px] text-[7px]">
+                          <span className="font-mono font-medium text-[#262626] dark:text-night-ink">{ref}</span>
+                          <span className="truncate text-[#7a7a7a] dark:text-night-body">{cp}</span>
+                          <span className={cn("text-right font-mono", diff === "Unquantified" ? "text-[#a66200] dark:text-night-amber" : "text-[#b3262a] dark:text-night-red")}>{diff}</span>
+                          <span className="text-right font-mono text-[#7a7a7a] dark:text-night-body">{deadline}</span>
                           <span className="flex justify-end"><Status tone={tone as "red" | "amber" | "gray"}>{state}</Status></span>
                         </div>
                       ))}

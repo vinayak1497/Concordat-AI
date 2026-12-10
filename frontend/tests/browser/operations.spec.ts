@@ -11,9 +11,10 @@ test("analyst and manager resolve a new confirmation through the deployed UI", a
   test.setTimeout(240000);
   const accounts = JSON.parse(raw!);
   async function login(role: string) {
-    const ctx = await browser.newContext({ baseURL });
+    const ctx = await browser.newContext({ baseURL, colorScheme: "light" });
     const p = await ctx.newPage();
     await p.goto("/login");
+    await p.getByRole("button", { name: "Switch to dark theme" }).click();
     await p.getByLabel("Work email").fill(accounts[role].email);
     await p
       .getByLabel("Password", { exact: true })
@@ -22,6 +23,10 @@ test("analyst and manager resolve a new confirmation through the deployed UI", a
     await expect(p.getByRole("heading", { name: role==="administrator" ? "Administrator dashboard" : "Overview" })).toBeVisible({
       timeout: 30000,
     });
+    await expect(p.locator(".desk")).toHaveCSS("background-color", "rgb(17, 20, 24)");
+    await p.getByRole("button", {name:"Switch to light theme"}).click();
+    await expect(p.locator("html")).not.toHaveClass(/dark/);
+    await p.getByRole("button", {name:"Switch to dark theme"}).click();
     return p;
   }
   const a = await login("analyst");

@@ -4,6 +4,8 @@ import "@fontsource-variable/geist-mono";
 import "./style.css";
 import "./landing.css";
 import "./desk-theme.css";
+import "./appearance.css";
+import { appearanceScript } from "../lib/appearance";
 
 export const metadata: Metadata = {
   title: "Concordat AI | Trade confirmation and matching",
@@ -20,7 +22,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{__html: appearanceScript}} /></head>
       <body>{children}</body>
     </html>
   );

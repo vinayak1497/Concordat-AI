@@ -30,7 +30,7 @@ export function Eyebrow({
         "inline-flex w-fit items-center gap-1 rounded-full border p-1 shadow-[0_1px_2px_rgba(20,20,20,0.06)]",
         inverse
           ? "border-white/10 bg-[#1d1d1d]"
-          : "border-black/[0.05] bg-white/90 backdrop-blur",
+          : "border-black/[0.05] dark:border-white/[0.05] bg-white/90 dark:bg-night-card/90 backdrop-blur",
         className,
       )}
     >
@@ -41,7 +41,7 @@ export function Eyebrow({
       <span
         className={cn(
           "pr-2.5 pl-1.5 text-[13px] font-medium tracking-[-0.01em]",
-          inverse ? "text-white" : "text-[#141414]",
+          inverse ? "text-white" : "text-[#141414] dark:text-night-ink",
         )}
       >
         {label}
@@ -207,7 +207,7 @@ export function SectionHeading({
         <h2
           className={cn(
             "lp-h2 max-w-[850px]",
-            inverse ? "text-white" : "text-[#141414]",
+            inverse ? "text-white" : "text-[#141414] dark:text-night-ink",
             titleClassName,
           )}
         >
@@ -219,7 +219,7 @@ export function SectionHeading({
           <p
             className={cn(
               "lp-lede max-w-[520px]",
-              inverse ? "text-white/60" : "text-[#707070]",
+              inverse ? "text-white/60" : "text-[#707070] dark:text-night-body",
               descriptionClassName,
             )}
           >
@@ -287,13 +287,13 @@ export function CheckItem({
 }) {
   return (
     <li className="flex items-start gap-3">
-      <span className="mt-0.5 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-[#e7f6ee] text-[#12a150]">
+      <span className="mt-0.5 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-[#e7f6ee] dark:bg-night-green-soft text-[#12a150] dark:text-night-green">
         <Check className="h-3 w-3" strokeWidth={3} />
       </span>
       <span
         className={cn(
           "text-[15px] leading-6 tracking-[-0.01em]",
-          inverse ? "text-white/75" : "text-[#4a4a4a]",
+          inverse ? "text-white/75" : "text-[#4a4a4a] dark:text-night-body",
         )}
       >
         {children}

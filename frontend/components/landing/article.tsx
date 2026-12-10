@@ -28,17 +28,17 @@ export function ArticleLayout({
                 <ArrowLeft className="h-3.5 w-3.5" />
                 All insights
               </Link>
-              <p className="lp-mono mt-8 text-[10px] text-[#8a8a8a]">{category}</p>
+              <p className="lp-mono mt-8 text-[10px] text-[#8a8a8a] dark:text-night-muted">{category}</p>
               <h1 className="lp-article-title">{title}</h1>
               <p className="lp-article-standfirst">{standfirst}</p>
               <div className="lp-article-meta">
                 <span className="inline-flex items-center gap-1.5">
-                  <BookOpen className="h-3 w-3 text-[#0066ff]" />
+                  <BookOpen className="h-3 w-3 text-[#0066ff] dark:text-night-blue" />
                   Concordat AI · Product education
                 </span>
-                <span className="h-1 w-1 rounded-full bg-black/15" />
+                <span className="h-1 w-1 rounded-full bg-black/15 dark:bg-white/15" />
                 <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-3 w-3 text-[#12a150]" />
+                  <ShieldCheck className="h-3 w-3 text-[#12a150] dark:text-night-green" />
                   Examples use synthetic demonstration data
                 </span>
               </div>
@@ -62,7 +62,7 @@ export function ArticleLayout({
                     <p>See how these ideas become one workspace.</p>
                     <Link
                       href="/#tour"
-                      className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#141414]"
+                      className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#141414] dark:text-night-ink"
                     >
                       Take the product tour <ArrowUpRight className="h-3 w-3" />
                     </Link>

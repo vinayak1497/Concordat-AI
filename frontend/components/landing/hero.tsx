@@ -71,18 +71,18 @@ function FolderCard({
         <div className="lp-folder-body">
           <div className="flex h-full flex-col p-3.5">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#4a4a4a]">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#4a4a4a] dark:text-night-body">
                 <span className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} />
                 {title}
               </span>
-              <span className="lp-mono text-[8px] text-[#b0b0b0]">FX-1001</span>
+              <span className="lp-mono text-[8px] text-[#b0b0b0] dark:text-night-muted">FX-1001</span>
             </div>
             <div className="min-h-0 flex-1">{children}</div>
           </div>
         </div>
       </div>
-      <h3 className="text-[15px] font-medium tracking-[-0.02em] text-[#141414]">{title}</h3>
-      <p className="mt-1 max-w-[220px] text-[12px] leading-5 text-[#8a8a8a]">{caption}</p>
+      <h3 className="text-[15px] font-medium tracking-[-0.02em] text-[#141414] dark:text-night-ink">{title}</h3>
+      <p className="mt-1 max-w-[220px] text-[12px] leading-5 text-[#8a8a8a] dark:text-night-muted">{caption}</p>
     </div>
   );
 }
@@ -90,9 +90,9 @@ function FolderCard({
 function ExtractionPreview() {
   return (
     <div className="grid h-full grid-rows-[auto_1fr_auto] gap-2">
-      <div className="flex items-center justify-between rounded-lg bg-[#f7f7f7] px-2 py-1.5">
-        <span className="flex items-center gap-1.5 text-[8.5px] font-medium text-[#3f3f3f]">
-          <FileText className="h-3 w-3 text-[#0066ff]" /> Broker Confirmation.pdf
+      <div className="flex items-center justify-between rounded-lg bg-[#f7f7f7] dark:bg-night-raised px-2 py-1.5">
+        <span className="flex items-center gap-1.5 text-[8.5px] font-medium text-[#3f3f3f] dark:text-night-ink">
+          <FileText className="h-3 w-3 text-[#0066ff] dark:text-night-blue" /> Broker Confirmation.pdf
         </span>
         <Status tone="green" dot={false}>98%</Status>
       </div>
@@ -103,14 +103,14 @@ function ExtractionPreview() {
           ["Buy", "USD 1,000,000"],
           ["Rate", "85.20"],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-md border border-[#efefef] px-2 py-1.5">
-            <p className="text-[7.5px] uppercase tracking-[0.08em] text-[#adadad]">{label}</p>
-            <p className="mt-0.5 font-mono text-[9px] font-medium text-[#262626]">{value}</p>
+          <div key={label} className="rounded-md border border-[#efefef] dark:border-night-line px-2 py-1.5">
+            <p className="text-[7.5px] uppercase tracking-[0.08em] text-[#adadad] dark:text-night-muted">{label}</p>
+            <p className="mt-0.5 font-mono text-[9px] font-medium text-[#262626] dark:text-night-ink">{value}</p>
           </div>
         ))}
       </div>
-      <div className="flex items-center gap-1.5 text-[8px] text-[#8a8a8a]">
-        <ScanText className="h-3 w-3 text-[#0066ff]" /> Evidence stored for every field
+      <div className="flex items-center gap-1.5 text-[8px] text-[#8a8a8a] dark:text-night-muted">
+        <ScanText className="h-3 w-3 text-[#0066ff] dark:text-night-blue" /> Evidence stored for every field
       </div>
     </div>
   );
@@ -119,7 +119,7 @@ function ExtractionPreview() {
 function MatchingPreview() {
   return (
     <div className="flex h-full flex-col gap-1.5">
-      <div className="flex items-center justify-between text-[7.5px] uppercase tracking-[0.08em] text-[#adadad]">
+      <div className="flex items-center justify-between text-[7.5px] uppercase tracking-[0.08em] text-[#adadad] dark:text-night-muted">
         <span>Term</span>
         <span className="flex gap-5"><span>Internal</span><span>External</span></span>
       </div>
@@ -128,17 +128,17 @@ function MatchingPreview() {
         ["Forward rate", "85.20", "85.45", true],
         ["Sell amount", "85.20M", "85.45M", true],
       ].map(([label, internal, external, bad]) => (
-        <div key={String(label)} className="flex items-center justify-between gap-2 border-t border-[#f1f1f1] py-1.5">
-          <span className="text-[8.5px] text-[#6e6e6e]">{label}</span>
+        <div key={String(label)} className="flex items-center justify-between gap-2 border-t border-[#f1f1f1] dark:border-night-line py-1.5">
+          <span className="text-[8.5px] text-[#6e6e6e] dark:text-night-body">{label}</span>
           <span className="flex items-center gap-2">
-            <span className="font-mono text-[8.5px] text-[#262626]">{internal}</span>
-            <span className={cn("font-mono text-[8.5px]", bad ? "text-[#b3262a]" : "text-[#262626]")}>{external}</span>
+            <span className="font-mono text-[8.5px] text-[#262626] dark:text-night-ink">{internal}</span>
+            <span className={cn("font-mono text-[8.5px]", bad ? "text-[#b3262a] dark:text-night-red" : "text-[#262626] dark:text-night-ink")}>{external}</span>
           </span>
         </div>
       ))}
-      <div className="mt-auto flex items-center justify-between rounded-lg bg-[#fdecec] px-2 py-1.5">
-        <span className="text-[8.5px] font-medium text-[#8f2024]">Break detected</span>
-        <span className="font-mono text-[9px] font-semibold text-[#b3262a]">₹2,50,000</span>
+      <div className="mt-auto flex items-center justify-between rounded-lg bg-[#fdecec] dark:bg-night-red-soft px-2 py-1.5">
+        <span className="text-[8.5px] font-medium text-[#8f2024] dark:text-night-red">Break detected</span>
+        <span className="font-mono text-[9px] font-semibold text-[#b3262a] dark:text-night-red">₹2,50,000</span>
       </div>
     </div>
   );
@@ -147,22 +147,22 @@ function MatchingPreview() {
 function InvestigationPreview() {
   return (
     <div className="flex h-full flex-col gap-1.5">
-      <div className="ml-auto max-w-[88%] rounded-lg rounded-br-sm bg-[#f0f0f0] px-2 py-1.5 text-[8.5px] leading-4 text-[#3f3f3f]">
+      <div className="ml-auto max-w-[88%] rounded-lg rounded-br-sm bg-[#f0f0f0] dark:bg-night-raised px-2 py-1.5 text-[8.5px] leading-4 text-[#3f3f3f] dark:text-night-ink">
         Why did FX-1001 break?
       </div>
-      <div className="rounded-lg border border-[#ededed] px-2 py-1.5">
-        <div className="flex items-center gap-1 text-[7.5px] font-medium uppercase tracking-[0.08em] text-[#8a8a8a]">
-          <ShieldCheck className="h-2.5 w-2.5 text-[#12a150]" /> What the records show
+      <div className="rounded-lg border border-[#ededed] dark:border-night-line px-2 py-1.5">
+        <div className="flex items-center gap-1 text-[7.5px] font-medium uppercase tracking-[0.08em] text-[#8a8a8a] dark:text-night-muted">
+          <ShieldCheck className="h-2.5 w-2.5 text-[#12a150] dark:text-night-green" /> What the records show
         </div>
-        <p className="mt-1 text-[8.5px] leading-4 text-[#4a4a4a]">
+        <p className="mt-1 text-[8.5px] leading-4 text-[#4a4a4a] dark:text-night-body">
           Internal 85.20 vs external 85.45. The difference on USD 1,000,000 is ₹2,50,000.
         </p>
       </div>
-      <div className="rounded-lg bg-[#fff4df] px-2 py-1.5">
-        <p className="text-[7.5px] font-medium uppercase tracking-[0.08em] text-[#a66200]">Possible cause · not verified</p>
-        <p className="mt-0.5 text-[8.5px] leading-4 text-[#7a4a00]">The counterparty may have used a stale quote.</p>
+      <div className="rounded-lg bg-[#fff4df] dark:bg-night-amber-soft px-2 py-1.5">
+        <p className="text-[7.5px] font-medium uppercase tracking-[0.08em] text-[#a66200] dark:text-night-amber">Possible cause · not verified</p>
+        <p className="mt-0.5 text-[8.5px] leading-4 text-[#7a4a00] dark:text-night-amber">The counterparty may have used a stale quote.</p>
       </div>
-      <div className="mt-auto flex items-center gap-1 text-[8px] font-medium text-[#0052d9]">
+      <div className="mt-auto flex items-center gap-1 text-[8px] font-medium text-[#0052d9] dark:text-night-blue">
         <Sparkles className="h-3 w-3" /> Request a corrected confirmation
       </div>
     </div>
@@ -178,24 +178,24 @@ function ResolutionPreview() {
         ["Approved and rematched", "Audit event written", false],
       ].map(([label, meta, done], index) => (
         <div key={String(label)} className="relative flex gap-2 pb-3 last:pb-0">
-          {index < 2 ? <span className="absolute left-[7px] top-4 h-full w-px bg-[#e8e8e8]" /> : null}
+          {index < 2 ? <span className="absolute left-[7px] top-4 h-full w-px bg-[#e8e8e8] dark:bg-night-inset" /> : null}
           <span
             className={cn(
               "relative z-[1] mt-0.5 grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full",
-              done ? "bg-[#12a150] text-white" : "border border-[#d9d9d9] bg-white",
+              done ? "bg-[#12a150] text-white" : "border border-[#d9d9d9] dark:border-night-line bg-white dark:bg-night-card",
             )}
           >
             {done ? <Check className="h-2 w-2" strokeWidth={3} /> : null}
           </span>
           <span>
-            <span className="block text-[8.5px] font-medium leading-4 text-[#3f3f3f]">{label}</span>
-            <span className="block text-[7.5px] text-[#adadad]">{meta}</span>
+            <span className="block text-[8.5px] font-medium leading-4 text-[#3f3f3f] dark:text-night-ink">{label}</span>
+            <span className="block text-[7.5px] text-[#adadad] dark:text-night-muted">{meta}</span>
           </span>
         </div>
       ))}
-      <div className="mt-auto flex items-center justify-between rounded-lg bg-[#e7f6ee] px-2 py-1.5">
-        <span className="text-[8.5px] font-medium text-[#0d7a3b]">Matched</span>
-        <span className="font-mono text-[8px] text-[#0d7a3b]">v3 · audit preserved</span>
+      <div className="mt-auto flex items-center justify-between rounded-lg bg-[#e7f6ee] dark:bg-night-green-soft px-2 py-1.5">
+        <span className="text-[8.5px] font-medium text-[#0d7a3b] dark:text-night-green">Matched</span>
+        <span className="font-mono text-[8px] text-[#0d7a3b] dark:text-night-green">v3 · audit preserved</span>
       </div>
     </div>
   );
@@ -223,9 +223,9 @@ export default function Hero() {
       <div className="lp-container lp-hero-content">
         <div className="mx-auto flex w-fit flex-col items-center">
           <div className="relative h-[96px] w-px bg-gradient-to-b from-transparent via-black/10 to-black/20">
-            <span className="absolute left-1/2 top-full h-3 w-px -translate-x-1/2 bg-black/20" />
+            <span className="absolute left-1/2 top-full h-3 w-px -translate-x-1/2 bg-black/20 dark:bg-white/20" />
           </div>
-          <AppIcon icon={FileSearch} size={48} radius={15} color="#ffffff" foreground="#141414" className="!shadow-[0_10px_30px_-14px_rgba(20,20,20,0.3)] !border !border-black/[0.06]" />
+          <AppIcon icon={FileSearch} size={48} radius={15} color="#ffffff" foreground="#141414" className="!shadow-[0_10px_30px_-14px_rgba(20,20,20,0.3)] !border !border-black/[0.06] dark:border-white/[0.06]" />
         </div>
 
         <div className="mt-5 flex justify-center">
@@ -234,14 +234,14 @@ export default function Hero() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.15, ease }}
-            className="group inline-flex items-center gap-2 rounded-full border border-black/[0.055] bg-white/80 py-1 pl-1 pr-3 text-[12px] font-medium tracking-[-0.005em] text-[#3f3f3f] shadow-[0_8px_24px_-16px_rgba(20,20,20,0.4)] backdrop-blur transition-colors hover:bg-white"
+            className="group inline-flex items-center gap-2 rounded-full border border-black/[0.055] dark:border-white/[0.055] bg-white/80 dark:bg-night-card/80 py-1 pl-1 pr-3 text-[12px] font-medium tracking-[-0.005em] text-[#3f3f3f] dark:text-night-ink shadow-[0_8px_24px_-16px_rgba(20,20,20,0.4)] backdrop-blur transition-colors hover:bg-white dark:hover:bg-night-card"
           >
             <span className="inline-flex h-[24px] items-center gap-1.5 rounded-full bg-[#0066ff] px-2.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-white">
               New
               <span className="h-1.5 w-1.5 rounded-[2px] bg-[#ccff00]" />
             </span>
             You execute. Concordat matches &amp; confirms.
-            <ArrowUpRight className="h-3 w-3 text-[#9a9a9a] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowUpRight className="h-3 w-3 text-[#9a9a9a] dark:text-night-muted transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </motion.a>
         </div>
 
@@ -250,7 +250,7 @@ export default function Hero() {
             <motion.span className="block" {...line(0.18)}>Every Trade.</motion.span>
           </span>
           <span className="block overflow-hidden pb-2">
-            <motion.span className="block text-[#0066ff]" {...line(0.28)}>in Concordat</motion.span>
+            <motion.span className="block text-[#0066ff] dark:text-night-blue" {...line(0.28)}>in Concordat</motion.span>
           </span>
         </h1>
 
@@ -290,10 +290,10 @@ export default function Hero() {
             accent="#0066ff"
             sheet={
               <div className="grid gap-1">
-                <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-[#0066ff]" /><span className="h-1.5 w-16 rounded-full bg-[#d9e5ff]" /></div>
-                <div className="h-1 w-full rounded-full bg-[#ededed]" />
-                <div className="h-1 w-4/5 rounded-full bg-[#ededed]" />
-                <div className="mt-1 grid grid-cols-2 gap-1"><div className="h-5 rounded bg-[#f4f4f4]" /><div className="h-5 rounded bg-[#f4f4f4]" /></div>
+                <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-[#0066ff]" /><span className="h-1.5 w-16 rounded-full bg-[#d9e5ff] dark:bg-night-blue-soft" /></div>
+                <div className="h-1 w-full rounded-full bg-[#ededed] dark:bg-night-raised" />
+                <div className="h-1 w-4/5 rounded-full bg-[#ededed] dark:bg-night-raised" />
+                <div className="mt-1 grid grid-cols-2 gap-1"><div className="h-5 rounded bg-[#f4f4f4] dark:bg-night-raised" /><div className="h-5 rounded bg-[#f4f4f4] dark:bg-night-raised" /></div>
               </div>
             }
           >
@@ -306,9 +306,9 @@ export default function Hero() {
             accent="#635bff"
             sheet={
               <div className="grid gap-1">
-                <div className="flex items-center justify-between"><span className="h-1.5 w-12 rounded-full bg-[#dcd8ff]" /><span className="h-1.5 w-7 rounded-full bg-[#ededed]" /></div>
+                <div className="flex items-center justify-between"><span className="h-1.5 w-12 rounded-full bg-[#dcd8ff] dark:bg-night-violet-soft" /><span className="h-1.5 w-7 rounded-full bg-[#ededed] dark:bg-night-raised" /></div>
                 {[0, 1, 2].map((row) => (
-                  <div key={row} className="flex items-center justify-between gap-2"><span className="h-1 w-9 rounded-full bg-[#ededed]" /><span className={`h-1 w-5 rounded-full ${row === 1 ? "bg-[#ffd0d1]" : "bg-[#e5e5e5]"}`} /></div>
+                  <div key={row} className="flex items-center justify-between gap-2"><span className="h-1 w-9 rounded-full bg-[#ededed] dark:bg-night-raised" /><span className={`h-1 w-5 rounded-full ${row === 1 ? "bg-[#ffd0d1] dark:bg-night-red-soft" : "bg-[#e5e5e5] dark:bg-night-inset"}`} /></div>
                 ))}
               </div>
             }
@@ -322,9 +322,9 @@ export default function Hero() {
             accent="#f59e0b"
             sheet={
               <div className="grid gap-1">
-                <div className="ml-auto h-5 w-16 rounded-lg rounded-br-sm bg-[#e8e8e8]" />
-                <div className="h-6 w-full rounded-lg bg-[#f2f2f2]" />
-                <div className="h-4 w-3/4 rounded-lg bg-[#fff0d4]" />
+                <div className="ml-auto h-5 w-16 rounded-lg rounded-br-sm bg-[#e8e8e8] dark:bg-night-inset" />
+                <div className="h-6 w-full rounded-lg bg-[#f2f2f2] dark:bg-night-raised" />
+                <div className="h-4 w-3/4 rounded-lg bg-[#fff0d4] dark:bg-night-amber-soft" />
               </div>
             }
           >
@@ -339,11 +339,11 @@ export default function Hero() {
               <div className="grid gap-1.5">
                 {[0, 1, 2].map((row) => (
                   <div key={row} className="flex items-center gap-1.5">
-                    <span className={`grid h-2.5 w-2.5 place-items-center rounded-full ${row < 2 ? "bg-[#bfead1]" : "border border-[#dedede]"}`} />
-                    <span className={`h-1 rounded-full ${row < 2 ? "w-14 bg-[#d7f0e1]" : "w-10 bg-[#ededed]"}`} />
+                    <span className={`grid h-2.5 w-2.5 place-items-center rounded-full ${row < 2 ? "bg-[#bfead1] dark:bg-night-green-soft" : "border border-[#dedede] dark:border-night-line"}`} />
+                    <span className={`h-1 rounded-full ${row < 2 ? "w-14 bg-[#d7f0e1] dark:bg-night-green-soft" : "w-10 bg-[#ededed] dark:bg-night-raised"}`} />
                   </div>
                 ))}
-                <div className="mt-1 h-4 rounded bg-[#e7f6ee]" />
+                <div className="mt-1 h-4 rounded bg-[#e7f6ee] dark:bg-night-green-soft" />
               </div>
             }
           >
@@ -355,7 +355,7 @@ export default function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.1, duration: 0.8 }}
-          className="mt-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] font-medium text-[#9a9a9a]"
+          className="mt-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] font-medium text-[#9a9a9a] dark:text-night-muted"
         >
           <span className="inline-flex items-center gap-1.5"><StatusDot /> FX Spot · Forward · Swap</span>
           <span className="inline-flex items-center gap-1.5"><StatusDot tone="blue" /> Interest Rate Swaps</span>

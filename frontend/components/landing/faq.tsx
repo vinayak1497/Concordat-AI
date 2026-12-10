@@ -45,40 +45,40 @@ export default function FAQ() {
   const [open, setOpen] = React.useState<number | null>(0);
 
   return (
-    <section id="faq" className="lp-section bg-[#fbfbfb]" aria-labelledby="faq-title">
+    <section id="faq" className="lp-section bg-[#fbfbfb] dark:bg-night-card" aria-labelledby="faq-title">
       <div className="lp-container">
         <div className="grid gap-10 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <Reveal y={14}><Eyebrow number="10" label="FAQ" /></Reveal>
             <Reveal delay={0.05} y={18}>
-              <h2 id="faq-title" className="lp-h2 mt-4 text-[#141414]">
+              <h2 id="faq-title" className="lp-h2 mt-4 text-[#141414] dark:text-night-ink">
                 Questions,
                 <br />
                 answered.
               </h2>
             </Reveal>
             <Reveal delay={0.1}>
-              <p className="mt-4 max-w-[330px] text-[15px] leading-[1.55] tracking-[-0.01em] text-[#8a8a8a]">
+              <p className="mt-4 max-w-[330px] text-[15px] leading-[1.55] tracking-[-0.01em] text-[#8a8a8a] dark:text-night-muted">
                 Registration, matching, instruments, documents and the limits of the AI. Still curious? Talk to us.
               </p>
             </Reveal>
             <Reveal delay={0.15}>
-              <div className="mt-7 rounded-[20px] border border-black/[0.05] bg-white p-4 shadow-[0_10px_30px_-24px_rgba(20,20,20,0.35)]">
+              <div className="mt-7 rounded-[20px] border border-black/[0.05] dark:border-white/[0.05] bg-white dark:bg-night-card p-4 shadow-[0_10px_30px_-24px_rgba(20,20,20,0.35)]">
                 <div className="flex items-center gap-2">
-                  <span className="grid h-8 w-8 place-items-center rounded-full bg-[#eef4ff] text-[#0066ff]">
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-[#eef4ff] dark:bg-night-blue-soft text-[#0066ff] dark:text-night-blue">
                     <Sparkles className="h-3.5 w-3.5" />
                   </span>
                   <div>
-                    <p className="text-[11px] font-medium text-[#262626]">Still have questions?</p>
-                    <p className="text-[9px] text-[#a4a4a4]">Ask about your post-trade workflow.</p>
+                    <p className="text-[11px] font-medium text-[#262626] dark:text-night-ink">Still have questions?</p>
+                    <p className="text-[9px] text-[#a4a4a4] dark:text-night-muted">Ask about your post-trade workflow.</p>
                   </div>
                 </div>
                 <a href="#contact" className="mt-3 flex h-9 items-center justify-between rounded-full bg-[#141414] pl-4 pr-1.5 text-[11px] font-medium text-white transition-colors hover:bg-[#2b2b2b]">
                   Talk to us
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-white text-[#141414]"><ArrowUpRight className="h-3 w-3" /></span>
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-white dark:bg-night-card text-[#141414] dark:text-night-ink"><ArrowUpRight className="h-3 w-3" /></span>
                 </a>
-                <p className="mt-2.5 flex items-center gap-1 text-[8px] text-[#a4a4a4]">
-                  <ShieldCheck className="h-2.5 w-2.5 text-[#12a150]" /> No sales sequence. No invented promises.
+                <p className="mt-2.5 flex items-center gap-1 text-[8px] text-[#a4a4a4] dark:text-night-muted">
+                  <ShieldCheck className="h-2.5 w-2.5 text-[#12a150] dark:text-night-green" /> No sales sequence. No invented promises.
                 </p>
               </div>
             </Reveal>
@@ -116,7 +116,7 @@ export default function FAQ() {
                           transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                           className="overflow-hidden"
                         >
-                          <p className={cn("px-5 pb-5 pr-12 text-[12.5px] leading-[1.65] text-[#7a7a7a]")}>{item.a}</p>
+                          <p className={cn("px-5 pb-5 pr-12 text-[12.5px] leading-[1.65] text-[#7a7a7a] dark:text-night-body")}>{item.a}</p>
                         </motion.div>
                       ) : null}
                     </AnimatePresence>

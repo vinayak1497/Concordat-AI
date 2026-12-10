@@ -36,20 +36,20 @@ function RoleShell({
 }) {
   return (
     <div className={`lp-role-card ${dark ? "dark" : ""} h-full`}>
-      <div className={`flex items-center justify-between border-b px-4 py-3 ${dark ? "border-white/10" : "border-[#f0f0f0]"}`}>
+      <div className={`flex items-center justify-between border-b px-4 py-3 ${dark ? "border-white/10" : "border-[#f0f0f0] dark:border-night-line"}`}>
         <div className="flex items-center gap-2">
           <span className="grid h-7 w-7 place-items-center rounded-[8px]" style={{ background: dark ? "rgba(255,255,255,0.08)" : "#f4f4f4", color }}>
             <Icon className="h-3.5 w-3.5" />
           </span>
           <div>
-            <p className={`text-[10px] font-medium leading-4 ${dark ? "text-white" : "text-[#141414]"}`}>{title}</p>
-            <p className={`lp-mono text-[7px] ${dark ? "text-white/35" : "text-[#adadad]"}`}>{role}</p>
+            <p className={`text-[10px] font-medium leading-4 ${dark ? "text-white" : "text-[#141414] dark:text-night-ink"}`}>{title}</p>
+            <p className={`lp-mono text-[7px] ${dark ? "text-white/35" : "text-[#adadad] dark:text-night-muted"}`}>{role}</p>
           </div>
         </div>
-        <span className={`rounded-full px-2 py-0.5 text-[7px] font-medium ${dark ? "bg-white/10 text-white/60" : "bg-[#f4f4f4] text-[#8a8a8a]"}`}>Approved</span>
+        <span className={`rounded-full px-2 py-0.5 text-[7px] font-medium ${dark ? "bg-white/10 text-white/60" : "bg-[#f4f4f4] dark:bg-night-raised text-[#8a8a8a] dark:text-night-muted"}`}>Approved</span>
       </div>
       <div className="p-4">
-        <p className={`text-[11.5px] leading-[1.55] ${dark ? "text-white/55" : "text-[#7a7a7a]"}`}>{description}</p>
+        <p className={`text-[11.5px] leading-[1.55] ${dark ? "text-white/55" : "text-[#7a7a7a] dark:text-night-body"}`}>{description}</p>
         <div className="mt-3">{children}</div>
       </div>
     </div>
@@ -63,19 +63,19 @@ export default function Roles() {
         <div className="lp-roles-panel">
           <div className="mx-auto flex max-w-[640px] flex-col items-center text-center">
             <Reveal y={12}>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.05] bg-white px-3 py-1.5 text-[11px] font-medium text-[#4a4a4a] shadow-[0_4px_14px_-10px_rgba(20,20,20,0.3)]">
-                <ShieldCheck className="h-3 w-3 text-[#0066ff]" /> Role-based workspace
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.05] dark:border-white/[0.05] bg-white dark:bg-night-card px-3 py-1.5 text-[11px] font-medium text-[#4a4a4a] dark:text-night-body shadow-[0_4px_14px_-10px_rgba(20,20,20,0.3)]">
+                <ShieldCheck className="h-3 w-3 text-[#0066ff] dark:text-night-blue" /> Role-based workspace
               </span>
             </Reveal>
             <Reveal delay={0.05} y={16}>
-              <h2 id="roles-title" className="lp-h2 mt-4 text-[#141414]">
+              <h2 id="roles-title" className="lp-h2 mt-4 text-[#141414] dark:text-night-ink">
                 One platform.
                 <br />
                 Three perspectives.
               </h2>
             </Reveal>
             <Reveal delay={0.1}>
-              <p className="mt-4 max-w-[480px] text-[16px] leading-[1.55] tracking-[-0.01em] text-[#8a8a8a]">
+              <p className="mt-4 max-w-[480px] text-[16px] leading-[1.55] tracking-[-0.01em] text-[#8a8a8a] dark:text-night-muted">
                 Analysts investigate. Managers decide. Administrators control access. The same evidence stays behind every view.
               </p>
             </Reveal>
@@ -90,10 +90,10 @@ export default function Roles() {
                 icon={UserRoundCheck}
                 color="#0066ff"
               >
-                <div className="rounded-lg border border-[#f0f0f0] bg-white p-2.5">
+                <div className="rounded-lg border border-[#f0f0f0] dark:border-night-line bg-white dark:bg-night-card p-2.5">
                   <div className="flex items-center justify-between">
                     <MicroLabel>Assigned to you</MicroLabel>
-                    <span className="font-mono text-[9px] font-semibold text-[#141414]">8 open</span>
+                    <span className="font-mono text-[9px] font-semibold text-[#141414] dark:text-night-ink">8 open</span>
                   </div>
                   <div className="mt-2 space-y-1">
                     {[
@@ -101,19 +101,19 @@ export default function Roles() {
                       ["IRS-2044", "Rate mismatch", "Unquantified", "amber"],
                       ["EQ-8810", "Quantity", "₹84,200", "amber"],
                     ].map(([ref, reason, diff, tone]) => (
-                      <div key={ref} className="flex items-center gap-2 rounded-md border border-[#f2f2f2] px-2 py-1.5">
-                        <span className="w-10 font-mono text-[7.5px] font-medium text-[#3f3f3f]">{ref}</span>
-                        <span className="flex-1 truncate text-[7px] text-[#9a9a9a]">{reason}</span>
-                        <span className={`font-mono text-[7px] ${tone === "red" ? "text-[#b3262a]" : "text-[#a66200]"}`}>{diff}</span>
+                      <div key={ref} className="flex items-center gap-2 rounded-md border border-[#f2f2f2] dark:border-night-line px-2 py-1.5">
+                        <span className="w-10 font-mono text-[7.5px] font-medium text-[#3f3f3f] dark:text-night-ink">{ref}</span>
+                        <span className="flex-1 truncate text-[7px] text-[#9a9a9a] dark:text-night-muted">{reason}</span>
+                        <span className={`font-mono text-[7px] ${tone === "red" ? "text-[#b3262a] dark:text-night-red" : "text-[#a66200] dark:text-night-amber"}`}>{diff}</span>
                       </div>
                     ))}
                   </div>
                 </div>
                 <div className="mt-2 flex gap-1.5">
                   <span className="flex h-6 flex-1 items-center justify-center rounded-md bg-[#141414] text-[7.5px] font-medium text-white">Inspect evidence</span>
-                  <span className="flex h-6 items-center justify-center rounded-md border border-[#e8e8e8] bg-white px-2 text-[7.5px] font-medium text-[#4a4a4a]">Propose</span>
+                  <span className="flex h-6 items-center justify-center rounded-md border border-[#e8e8e8] dark:border-night-line bg-white dark:bg-night-card px-2 text-[7.5px] font-medium text-[#4a4a4a] dark:text-night-body">Propose</span>
                 </div>
-                <p className="mt-2 flex items-center gap-1 text-[7px] text-[#a4a4a4]"><ShieldCheck className="h-2.5 w-2.5" /> Cannot approve own proposal</p>
+                <p className="mt-2 flex items-center gap-1 text-[7px] text-[#a4a4a4] dark:text-night-muted"><ShieldCheck className="h-2.5 w-2.5" /> Cannot approve own proposal</p>
               </RoleShell>
             </div>
 
@@ -164,32 +164,32 @@ export default function Roles() {
                 icon={UsersRound}
                 color="#635bff"
               >
-                <div className="rounded-lg border border-[#f0f0f0] bg-white p-2.5">
+                <div className="rounded-lg border border-[#f0f0f0] dark:border-night-line bg-white dark:bg-night-card p-2.5">
                   <div className="flex items-center justify-between">
                     <MicroLabel>Registration requests</MicroLabel>
-                    <span className="font-mono text-[9px] font-semibold text-[#141414]">2 pending</span>
+                    <span className="font-mono text-[9px] font-semibold text-[#141414] dark:text-night-ink">2 pending</span>
                   </div>
                   <div className="mt-2 space-y-1">
                     {[
                       ["New analyst", "Requested role", "Review"],
                       ["New manager", "Requested role", "Review"],
                     ].map(([name, meta, action]) => (
-                      <div key={name} className="flex items-center gap-2 rounded-md bg-[#fbfbfb] px-2 py-1.5">
-                        <span className="grid h-5 w-5 place-items-center rounded-full bg-[#efedff] text-[#4b44d6]"><UsersRound className="h-2.5 w-2.5" /></span>
+                      <div key={name} className="flex items-center gap-2 rounded-md bg-[#fbfbfb] dark:bg-night-card px-2 py-1.5">
+                        <span className="grid h-5 w-5 place-items-center rounded-full bg-[#efedff] dark:bg-night-violet-soft text-[#4b44d6] dark:text-night-blue"><UsersRound className="h-2.5 w-2.5" /></span>
                         <div className="min-w-0 flex-1">
-                          <p className="text-[7.5px] font-medium text-[#3f3f3f]">{name}</p>
-                          <p className="text-[6.5px] text-[#a4a4a4]">{meta}</p>
+                          <p className="text-[7.5px] font-medium text-[#3f3f3f] dark:text-night-ink">{name}</p>
+                          <p className="text-[6.5px] text-[#a4a4a4] dark:text-night-muted">{meta}</p>
                         </div>
-                        <span className="rounded bg-white px-1.5 py-0.5 text-[6.5px] font-medium text-[#4b44d6] shadow-sm">{action}</span>
+                        <span className="rounded bg-white dark:bg-night-card px-1.5 py-0.5 text-[6.5px] font-medium text-[#4b44d6] dark:text-night-blue shadow-sm">{action}</span>
                       </div>
                     ))}
                   </div>
                 </div>
-                <div className="mt-2 flex items-center justify-between rounded-md border border-[#f0f0f0] px-2 py-1.5">
-                  <span className="flex items-center gap-1 text-[7px] text-[#7a7a7a]"><GitCompareArrows className="h-2.5 w-2.5 text-[#635bff]" /> Learning configuration</span>
-                  <ArrowUpRight className="h-2.5 w-2.5 text-[#b0b0b0]" />
+                <div className="mt-2 flex items-center justify-between rounded-md border border-[#f0f0f0] dark:border-night-line px-2 py-1.5">
+                  <span className="flex items-center gap-1 text-[7px] text-[#7a7a7a] dark:text-night-body"><GitCompareArrows className="h-2.5 w-2.5 text-[#635bff] dark:text-night-blue" /> Learning configuration</span>
+                  <ArrowUpRight className="h-2.5 w-2.5 text-[#b0b0b0] dark:text-night-muted" />
                 </div>
-                <p className="mt-2 flex items-center gap-1 text-[7px] text-[#a4a4a4]"><KeyRound className="h-2.5 w-2.5" /> Role checks run server-side</p>
+                <p className="mt-2 flex items-center gap-1 text-[7px] text-[#a4a4a4] dark:text-night-muted"><KeyRound className="h-2.5 w-2.5" /> Role checks run server-side</p>
               </RoleShell>
             </div>
           </div>
@@ -198,7 +198,7 @@ export default function Roles() {
             <CtaLink href="#workspace" variant="primary">
               Explore the Workspace
             </CtaLink>
-            <p className="flex items-center gap-1.5 text-[10px] text-[#a4a4a4]">
+            <p className="flex items-center gap-1.5 text-[10px] text-[#a4a4a4] dark:text-night-muted">
               <Database className="h-3 w-3" /> One desk, three permission sets, one audit history.
             </p>
           </Reveal>

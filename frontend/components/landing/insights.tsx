@@ -18,23 +18,23 @@ function CoverLifecycle() {
       <div className="lp-cover-grid" />
       <div className="lp-insight-cover-inner absolute inset-0 flex items-center justify-center">
         <div className="relative h-[150px] w-[240px]">
-          <div className="absolute left-2 top-7 w-[110px] -rotate-[5deg] rounded-[12px] border border-white/25 bg-white/95 p-2.5 shadow-[0_16px_30px_-18px_rgba(0,20,70,0.55)]">
-            <div className="flex items-center gap-1.5 text-[7px] font-medium text-[#3f3f3f]"><FileText className="h-2.5 w-2.5 text-[#0066ff]" /> Internal record</div>
+          <div className="absolute left-2 top-7 w-[110px] -rotate-[5deg] rounded-[12px] border border-white/25 bg-white/95 dark:bg-night-card/95 p-2.5 shadow-[0_16px_30px_-18px_rgba(0,20,70,0.55)]">
+            <div className="flex items-center gap-1.5 text-[7px] font-medium text-[#3f3f3f] dark:text-night-ink"><FileText className="h-2.5 w-2.5 text-[#0066ff] dark:text-night-blue" /> Internal record</div>
             <div className="mt-1.5 space-y-1">
-              <div className="h-1 w-full rounded-full bg-[#ececec]" />
-              <div className="h-1 w-3/4 rounded-full bg-[#ececec]" />
-              <div className="h-1 w-1/2 rounded-full bg-[#cfe0ff]" />
+              <div className="h-1 w-full rounded-full bg-[#ececec] dark:bg-night-inset" />
+              <div className="h-1 w-3/4 rounded-full bg-[#ececec] dark:bg-night-inset" />
+              <div className="h-1 w-1/2 rounded-full bg-[#cfe0ff] dark:bg-night-blue-soft" />
             </div>
-            <p className="mt-1.5 font-mono text-[7px] text-[#0052d9]">85.20</p>
+            <p className="mt-1.5 font-mono text-[7px] text-[#0052d9] dark:text-night-blue">85.20</p>
           </div>
-          <div className="absolute bottom-5 right-2 w-[110px] rotate-[5deg] rounded-[12px] border border-white/25 bg-white/95 p-2.5 shadow-[0_16px_30px_-18px_rgba(0,20,70,0.55)]">
-            <div className="flex items-center gap-1.5 text-[7px] font-medium text-[#3f3f3f]"><FileText className="h-2.5 w-2.5 text-[#635bff]" /> Confirmation</div>
+          <div className="absolute bottom-5 right-2 w-[110px] rotate-[5deg] rounded-[12px] border border-white/25 bg-white/95 dark:bg-night-card/95 p-2.5 shadow-[0_16px_30px_-18px_rgba(0,20,70,0.55)]">
+            <div className="flex items-center gap-1.5 text-[7px] font-medium text-[#3f3f3f] dark:text-night-ink"><FileText className="h-2.5 w-2.5 text-[#635bff] dark:text-night-blue" /> Confirmation</div>
             <div className="mt-1.5 space-y-1">
-              <div className="h-1 w-full rounded-full bg-[#ececec]" />
-              <div className="h-1 w-2/3 rounded-full bg-[#ececec]" />
-              <div className="h-1 w-3/4 rounded-full bg-[#ffe0c2]" />
+              <div className="h-1 w-full rounded-full bg-[#ececec] dark:bg-night-inset" />
+              <div className="h-1 w-2/3 rounded-full bg-[#ececec] dark:bg-night-inset" />
+              <div className="h-1 w-3/4 rounded-full bg-[#ffe0c2] dark:bg-night-amber-soft" />
             </div>
-            <p className="mt-1.5 font-mono text-[7px] text-[#a66200]">85.45</p>
+            <p className="mt-1.5 font-mono text-[7px] text-[#a66200] dark:text-night-amber">85.45</p>
           </div>
           <span className="absolute left-1/2 top-1/2 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-[#141414] text-[#ccff00] shadow-lg">
             <GitCompareArrows className="h-3.5 w-3.5" />
@@ -73,7 +73,7 @@ function CoverException() {
             <span className="font-mono text-[9px] font-semibold text-[#ffb4b6]">₹2,50,000</span>
           </div>
           <div className="mt-2 flex items-center gap-1 text-[6px] text-white/30">
-            <span className="h-1 w-1 rounded-full bg-[#ffb4b6]" /> 18h 24m to settlement
+            <span className="h-1 w-1 rounded-full bg-[#ffb4b6] dark:bg-night-red-soft" /> 18h 24m to settlement
           </div>
         </div>
       </div>
@@ -86,16 +86,16 @@ function CoverAI() {
     <div className="lp-cover-lime lp-insight-cover">
       <div className="lp-cover-grid opacity-[0.2]" />
       <div className="lp-insight-cover-inner absolute inset-0 flex items-center justify-center p-5">
-        <div className="w-full max-w-[250px] rounded-[14px] border border-black/10 bg-[#141414] p-3 shadow-[0_20px_40px_-20px_rgba(20,20,20,0.5)]">
+        <div className="w-full max-w-[250px] rounded-[14px] border border-black/10 dark:border-white/10 bg-[#141414] p-3 shadow-[0_20px_40px_-20px_rgba(20,20,20,0.5)]">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-1.5 text-[7px] font-medium text-white"><Sparkles className="h-2.5 w-2.5 text-[#ccff00]" /> Concordat Intelligence</span>
             <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[6px] text-white/50">FX-1001</span>
           </div>
           <div className="mt-2 rounded-md bg-white/[0.06] p-2">
-            <p className="flex items-center gap-1 text-[6px] font-semibold uppercase tracking-[0.08em] text-[#7ee2aa]"><ShieldCheck className="h-2 w-2" /> Facts</p>
+            <p className="flex items-center gap-1 text-[6px] font-semibold uppercase tracking-[0.08em] text-[#7ee2aa] dark:text-night-green"><ShieldCheck className="h-2 w-2" /> Facts</p>
             <p className="mt-1 text-[7px] leading-3 text-white/60">Records show a ₹2,50,000 difference at 85.45.</p>
           </div>
-          <div className="mt-1.5 rounded-md border border-dashed border-[#eccf9a]/40 bg-[#fff4df]/10 p-2">
+          <div className="mt-1.5 rounded-md border border-dashed border-[#eccf9a]/40 dark:border-night-line/40 bg-[#fff4df]/10 dark:bg-night-amber-soft/10 p-2">
             <p className="flex items-center gap-1 text-[6px] font-semibold uppercase tracking-[0.08em] text-[#f5cc8a]"><CircleAlert className="h-2 w-2" /> Possible cause</p>
             <p className="mt-1 text-[7px] leading-3 text-white/45">A stale quote. Unverified.</p>
           </div>
@@ -151,7 +151,7 @@ export default function Insights() {
             }
           />
           <Reveal delay={0.1} className="lg:pb-1">
-            <p className="max-w-[340px] text-[15px] leading-[1.55] tracking-[-0.01em] text-[#7a7a7a] lg:ml-auto">
+            <p className="max-w-[340px] text-[15px] leading-[1.55] tracking-[-0.01em] text-[#7a7a7a] dark:text-night-body lg:ml-auto">
               Plain-language guides to confirmations, breaks and the responsible use of intelligence in operations.
             </p>
           </Reveal>
@@ -163,18 +163,18 @@ export default function Insights() {
               <Link href={article.href} className="lp-insight-card group block">
                 {article.cover}
                 <div className="flex items-center justify-between gap-3">
-                  <span className="lp-mono text-[9px] text-[#8a8a8a]">{article.category}</span>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-black/[0.07] bg-white text-[#8a8a8a] transition-all duration-300 group-hover:border-black group-hover:bg-[#141414] group-hover:text-white">
+                  <span className="lp-mono text-[9px] text-[#8a8a8a] dark:text-night-muted">{article.category}</span>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-black/[0.07] dark:border-white/[0.07] bg-white dark:bg-night-card text-[#8a8a8a] dark:text-night-muted transition-all duration-300 group-hover:border-black group-hover:bg-[#141414] group-hover:text-white">
                     <ArrowUpRight className="h-3 w-3" />
                   </span>
                 </div>
                 <div>
-                  <h3 className="text-[20px] font-medium leading-[1.22] tracking-[-0.035em] text-[#141414] transition-colors group-hover:text-[#0052d9]">
+                  <h3 className="text-[20px] font-medium leading-[1.22] tracking-[-0.035em] text-[#141414] dark:text-night-ink transition-colors group-hover:text-[#0052d9] dark:group-hover:text-night-blue">
                     {article.title}
                   </h3>
-                  <p className="mt-2 text-[13px] leading-[1.55] text-[#8a8a8a]">{article.excerpt}</p>
+                  <p className="mt-2 text-[13px] leading-[1.55] text-[#8a8a8a] dark:text-night-muted">{article.excerpt}</p>
                 </div>
-                <span className="text-[11px] font-medium text-[#141414]">Read article</span>
+                <span className="text-[11px] font-medium text-[#141414] dark:text-night-ink">Read article</span>
               </Link>
             </Reveal>
           ))}

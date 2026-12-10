@@ -89,7 +89,7 @@ export default function Automations() {
                       <p className="lp-mono text-[8px] text-white/35">Workflow 01 · revision 4</p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#12a150]/15 px-2 py-1 text-[8px] font-medium text-[#7ee2aa]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#12a150]/15 px-2 py-1 text-[8px] font-medium text-[#7ee2aa] dark:text-night-green">
                     <span className="h-1 w-1 rounded-full bg-[#7ee2aa]" /> Active
                   </span>
                 </div>

@@ -1,4 +1,25 @@
 @import "tailwindcss";
+@theme static {
+  --color-night-base: #111418;
+  --color-night-card: #1b2026;
+  --color-night-raised: #242a32;
+  --color-night-inset: #303843;
+  --color-night-line: #39424f;
+  --color-night-ink: #f1f3f6;
+  --color-night-body: #d0d5dd;
+  --color-night-muted: #abb4c1;
+  --color-night-blue: #8cb7ff;
+  --color-night-blue-soft: #20334d;
+  --color-night-green: #8ae1ad;
+  --color-night-green-soft: #17382b;
+  --color-night-amber: #ffd087;
+  --color-night-amber-soft: #3b301e;
+  --color-night-red: #ffacaf;
+  --color-night-red-soft: #42282e;
+  --color-night-violet: #c1b8ff;
+  --color-night-violet-soft: #302b48;
+}
+@custom-variant dark (&:where(.dark, .dark *));
 :root {
   --ink: #14253c;
   --muted: #53677b;

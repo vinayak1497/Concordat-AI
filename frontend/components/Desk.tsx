@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Brand from "./Brand";
+import ThemeToggle from "./ui/sun-moon-theme-toggle";
 import { auth, api, roles } from "../lib/api";
 import Workbench, { Fields, label } from "./Workbench";
 type Row = Record<string, any>;
@@ -233,7 +234,7 @@ function Desk() {
   if (!u || !allowed)
     return (
       <main className="account">
-        <Brand />
+        <header className="account-nav"><Brand /><ThemeToggle /></header>
         <section>
           <h1>{u ? label(u.status) + " access" : "Workspace unavailable"}</h1>
           <p>
@@ -315,9 +316,12 @@ function Desk() {
       <main className="workspace">
         <header>
           <span>Workspace / {page}</span>
+          <div className="workspace-account">
           <span>
             {u.full_name} · {roles[u.role as keyof typeof roles]}
           </span>
+          <ThemeToggle />
+          </div>
         </header>
         <h1>{admin && page === "Overview" ? "Administrator dashboard" : page}</h1>
         <div aria-live="polite">

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import Brand from "./Brand";
+import ThemeToggle from "./ui/sun-moon-theme-toggle";
 import { api, auth, roles, workspacePath } from "../lib/api";
 type Values = {
   email: string;
@@ -64,7 +65,7 @@ export default function Account({
   }
   return (
     <main className="account">
-      <Brand />
+      <header className="account-nav"><Brand /><ThemeToggle /></header>
       <section>
         <h1>
           {done

@@ -71,20 +71,20 @@ export default function Footer({ root = "" }: { root?: string }) {
             <div className="grid items-center gap-8 lg:grid-cols-[1fr_300px] lg:gap-10">
               <div>
                 <Eyebrow number="12" label="Get started" />
-                <h2 className="lp-h2 mt-4 max-w-[600px] text-[#141414]">
+                <h2 className="lp-h2 mt-4 max-w-[600px] text-[#141414] dark:text-night-ink">
                   Bring every trade
                   <br />
                   into agreement.
                 </h2>
-                <p className="mt-4 text-[16px] leading-[1.55] tracking-[-0.01em] text-[#8a8a8a]">
+                <p className="mt-4 text-[16px] leading-[1.55] tracking-[-0.01em] text-[#8a8a8a] dark:text-night-muted">
                   Extract intelligently. Match precisely. Resolve confidently.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-2.5">
                   <CtaLink href="/register" variant="primary" size="lg">Get Started</CtaLink>
                   <CtaLink href="/login" variant="secondary" size="lg" arrow={false}>Login</CtaLink>
                 </div>
-                <p className="mt-4 flex items-center gap-1.5 text-[10px] text-[#a4a4a4]">
-                  <ShieldCheck className="h-3 w-3 text-[#12a150]" /> Administrator-approved registration. Human-controlled financial approvals.
+                <p className="mt-4 flex items-center gap-1.5 text-[10px] text-[#a4a4a4] dark:text-night-muted">
+                  <ShieldCheck className="h-3 w-3 text-[#12a150] dark:text-night-green" /> Administrator-approved registration. Human-controlled financial approvals.
                 </p>
               </div>
 
@@ -111,15 +111,15 @@ export default function Footer({ root = "" }: { root?: string }) {
           </div>
         </Reveal>
 
-        <div className="mt-14 grid gap-10 border-b border-black/[0.06] pb-12 lg:grid-cols-[1.25fr_2fr]">
+        <div className="mt-14 grid gap-10 border-b border-black/[0.06] dark:border-white/[0.06] pb-12 lg:grid-cols-[1.25fr_2fr]">
           <div>
             <Wordmark markSize={32} />
-            <p className="mt-4 max-w-[280px] text-[12.5px] leading-[1.6] text-[#7a7a7a]">
+            <p className="mt-4 max-w-[280px] text-[12.5px] leading-[1.6] text-[#7a7a7a] dark:text-night-body">
               One intelligent workspace for trade confirmation, matching and exception resolution.
             </p>
             <div className="mt-5 flex flex-wrap gap-1.5">
               {["FX", "IRS", "Equities"].map((asset) => (
-                <span key={asset} className="rounded-full border border-black/[0.06] bg-white px-2 py-1 font-mono text-[8px] uppercase tracking-[0.08em] text-[#8a8a8a]">
+                <span key={asset} className="rounded-full border border-black/[0.06] dark:border-white/[0.06] bg-white dark:bg-night-card px-2 py-1 font-mono text-[8px] uppercase tracking-[0.08em] text-[#8a8a8a] dark:text-night-muted">
                   {asset}
                 </span>
               ))}
@@ -129,7 +129,7 @@ export default function Footer({ root = "" }: { root?: string }) {
           <div className="grid grid-cols-2 gap-7 sm:grid-cols-4">
             {groups.map((group) => (
               <div key={group.title}>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#9a9a9a]">{group.title}</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#9a9a9a] dark:text-night-muted">{group.title}</p>
                 <ul className="mt-3 space-y-2">
                   {group.links.map(([label, href]) => (
                     <li key={label}>
@@ -147,11 +147,11 @@ export default function Footer({ root = "" }: { root?: string }) {
         </div>
 
         <div className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[10.5px] text-[#a4a4a4]">© 2026 Concordat AI. All rights reserved.</p>
-          <p className="max-w-[480px] text-[10px] leading-4 text-[#b0b0b0] sm:text-right">
+          <p className="text-[10.5px] text-[#a4a4a4] dark:text-night-muted">© 2026 Concordat AI. All rights reserved.</p>
+          <p className="max-w-[480px] text-[10px] leading-4 text-[#b0b0b0] dark:text-night-muted sm:text-right">
             Product preview. Demonstration data is synthetic; no customer activity, performance claims or certifications are represented.
           </p>
-          <a href={withRoot("#top")} className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#7a7a7a] transition-colors hover:text-[#141414]">
+          <a href={withRoot("#top")} className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#7a7a7a] dark:text-night-body transition-colors hover:text-[#141414] dark:hover:text-night-ink">
             Back to top <ArrowUpRight className="h-3 w-3" />
           </a>
         </div>

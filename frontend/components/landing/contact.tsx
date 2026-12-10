@@ -115,27 +115,27 @@ export default function Contact() {
                 </div>
 
                 <div className="mt-8 flex flex-wrap gap-3 border-t border-white/10 pt-5">
-                  <span className="flex items-center gap-1.5 text-[9px] text-white/35"><ShieldCheck className="h-3 w-3 text-[#7ee2aa]" /> Human-controlled approvals</span>
+                  <span className="flex items-center gap-1.5 text-[9px] text-white/35"><ShieldCheck className="h-3 w-3 text-[#7ee2aa] dark:text-night-green" /> Human-controlled approvals</span>
                   <span className="flex items-center gap-1.5 text-[9px] text-white/35"><GitCompareArrows className="h-3 w-3 text-[#8fb6ff]" /> Deterministic matching</span>
                   <span className="flex items-center gap-1.5 text-[9px] text-white/35"><Sparkles className="h-3 w-3 text-[#ccff00]" /> Evidence-grounded AI</span>
                 </div>
               </div>
 
-              <div className="rounded-[24px] border border-white/10 bg-white p-4 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.7)] sm:p-6">
+              <div className="rounded-[24px] border border-white/10 bg-white dark:bg-night-card p-4 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.7)] sm:p-6">
                 {prepared ? (
                   <div className="flex min-h-[460px] flex-col justify-center">
-                    <span className="grid h-12 w-12 place-items-center rounded-full bg-[#e7f6ee] text-[#12a150]">
+                    <span className="grid h-12 w-12 place-items-center rounded-full bg-[#e7f6ee] dark:bg-night-green-soft text-[#12a150] dark:text-night-green">
                       <CheckCheck className="h-5 w-5" />
                     </span>
-                    <h3 className="mt-4 text-[24px] font-medium tracking-[-0.04em] text-[#141414]">Your message is ready.</h3>
-                    <p className="mt-2 max-w-[390px] text-[12.5px] leading-[1.6] text-[#7a7a7a]">
+                    <h3 className="mt-4 text-[24px] font-medium tracking-[-0.04em] text-[#141414] dark:text-night-ink">Your message is ready.</h3>
+                    <p className="mt-2 max-w-[390px] text-[12.5px] leading-[1.6] text-[#7a7a7a] dark:text-night-body">
                       This build validates the form locally but is not connected to a contact inbox, so nothing has been sent. Copy the message and send it through your usual channel.
                     </p>
-                    <div className="mt-5 rounded-[14px] border border-[#ededed] bg-[#fbfbfb] p-3.5">
-                      <p className="text-[9px] font-medium uppercase tracking-[0.08em] text-[#9a9a9a]">Prepared message</p>
-                      <p className="mt-1 text-[11px] font-medium text-[#3f3f3f]">{prepared.name} · {prepared.organization}</p>
-                      <p className="text-[10px] text-[#8a8a8a]">{prepared.email} · {prepared.role}</p>
-                      <p className="mt-2 max-h-[86px] overflow-y-auto text-[10.5px] leading-[1.5] text-[#6e6e6e]">{prepared.message}</p>
+                    <div className="mt-5 rounded-[14px] border border-[#ededed] dark:border-night-line bg-[#fbfbfb] dark:bg-night-card p-3.5">
+                      <p className="text-[9px] font-medium uppercase tracking-[0.08em] text-[#9a9a9a] dark:text-night-muted">Prepared message</p>
+                      <p className="mt-1 text-[11px] font-medium text-[#3f3f3f] dark:text-night-ink">{prepared.name} · {prepared.organization}</p>
+                      <p className="text-[10px] text-[#8a8a8a] dark:text-night-muted">{prepared.email} · {prepared.role}</p>
+                      <p className="mt-2 max-h-[86px] overflow-y-auto text-[10.5px] leading-[1.5] text-[#6e6e6e] dark:text-night-body">{prepared.message}</p>
                     </div>
                     <div className="mt-4 flex flex-wrap gap-2">
                       <button
@@ -153,23 +153,23 @@ export default function Contact() {
                           setValues(empty);
                           setCopied(false);
                         }}
-                        className="inline-flex h-10 items-center justify-center rounded-full border border-black/10 bg-white px-4 text-[12px] font-medium text-[#4a4a4a] transition-colors hover:bg-[#f7f7f7]"
+                        className="inline-flex h-10 items-center justify-center rounded-full border border-black/10 dark:border-white/10 bg-white dark:bg-night-card px-4 text-[12px] font-medium text-[#4a4a4a] dark:text-night-body transition-colors hover:bg-[#f7f7f7] dark:hover:bg-night-raised"
                       >
                         Prepare another
                       </button>
                     </div>
-                    <p className="mt-3 flex items-center gap-1.5 text-[9px] text-[#a4a4a4]">
-                      <ClipboardCheck className="h-3 w-3 text-[#0066ff]" /> No newsletter, tracking or third-party marketing.
+                    <p className="mt-3 flex items-center gap-1.5 text-[9px] text-[#a4a4a4] dark:text-night-muted">
+                      <ClipboardCheck className="h-3 w-3 text-[#0066ff] dark:text-night-blue" /> No newsletter, tracking or third-party marketing.
                     </p>
                   </div>
                 ) : (
                   <form onSubmit={submit} noValidate>
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <p className="text-[12px] font-medium text-[#141414]">Tell us about your desk</p>
-                        <p className="mt-0.5 text-[9.5px] text-[#a4a4a4]">All fields are used only for this enquiry.</p>
+                        <p className="text-[12px] font-medium text-[#141414] dark:text-night-ink">Tell us about your desk</p>
+                        <p className="mt-0.5 text-[9.5px] text-[#a4a4a4] dark:text-night-muted">All fields are used only for this enquiry.</p>
                       </div>
-                      <span className="rounded-full bg-[#f4f4f4] px-2 py-1 font-mono text-[8px] text-[#8a8a8a]">Post-trade</span>
+                      <span className="rounded-full bg-[#f4f4f4] dark:bg-night-raised px-2 py-1 font-mono text-[8px] text-[#8a8a8a] dark:text-night-muted">Post-trade</span>
                     </div>
 
                     <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -224,7 +224,7 @@ export default function Contact() {
                             name="role"
                             value={values.role}
                             onChange={update("role")}
-                            className={cn("lp-field appearance-none pr-9", !values.role && "text-[#a4a4a4]")}
+                            className={cn("lp-field appearance-none pr-9", !values.role && "text-[#a4a4a4] dark:text-night-muted")}
                             aria-invalid={Boolean(errors.role)}
                           >
                             <option value="">Select your role</option>
@@ -233,7 +233,7 @@ export default function Contact() {
                             <option>Administrator</option>
                             <option>Other</option>
                           </select>
-                          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9a9a9a]" />
+                          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9a9a9a] dark:text-night-muted" />
                         </div>
                         {errors.role ? <p className="lp-error">{errors.role}</p> : null}
                       </div>
@@ -258,11 +258,11 @@ export default function Contact() {
                       className="group mt-4 flex h-11 w-full items-center justify-between rounded-full bg-[#141414] pl-5 pr-1.5 text-[13px] font-medium text-white transition-colors hover:bg-[#2b2b2b]"
                     >
                       Prepare message
-                      <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-[#141414] transition-transform duration-300 group-hover:rotate-45">
+                      <span className="grid h-8 w-8 place-items-center rounded-full bg-white dark:bg-night-card text-[#141414] dark:text-night-ink transition-transform duration-300 group-hover:rotate-45">
                         <ArrowUpRight className="h-4 w-4" />
                       </span>
                     </button>
-                    <p className="mt-3 text-center text-[9px] leading-4 text-[#a4a4a4]">
+                    <p className="mt-3 text-center text-[9px] leading-4 text-[#a4a4a4] dark:text-night-muted">
                       Local validation only. Contact delivery is not connected in this build; nothing is stored or sent.
                     </p>
                   </form>

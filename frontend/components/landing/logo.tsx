@@ -46,11 +46,11 @@ export function Wordmark({
       <span
         className={cn(
           "text-[18px] font-semibold tracking-[-0.045em]",
-          inverse ? "text-white" : "text-[#141414]",
+          inverse ? "text-white" : "text-[#141414] dark:text-night-ink",
         )}
       >
         Concordat{" "}
-        <span className={cn("font-normal", inverse ? "text-white/55" : "text-[#8a8a8a]")}>
+        <span className={cn("font-normal", inverse ? "text-white/55" : "text-[#8a8a8a] dark:text-night-muted")}>
           AI
         </span>
       </span>
