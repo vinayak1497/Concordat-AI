@@ -536,11 +536,11 @@ function Desk() {
                           onClick={() =>
                             act(
                               () => api("/trades/sync", "POST"),
-                              "Simulated OMS synchronized.",
+                              "Trade source synchronized.",
                             )
                           }
                         >
-                          Sync simulated OMS
+                          Sync trade source
                         </button>
                         <label>
                           Import CSV or Excel

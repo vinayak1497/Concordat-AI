@@ -2,6 +2,30 @@
 
 from datetime import date, timedelta
 from decimal import Decimal
+import httpx
+from .settings import settings
+
+
+def snapshot(offset, count, org):
+    cfg=settings()
+    if not cfg.oms_api_base_url:
+        if cfg.oms_provider.lower() != "simulated":
+            raise ValueError("Configure the trade capture feed before synchronizing")
+        return "Simulated OMS", [simulated(i) for i in range(offset, offset+count)]
+    if not cfg.oms_organization_id or str(org) != cfg.oms_organization_id:
+        raise ValueError("No trade capture feed configured for this desk")
+    if not cfg.oms_api_base_url.startswith("https://"):
+        raise ValueError("The configured trade capture endpoint requires HTTPS")
+    token=cfg.oms_api_token.get_secret_value()
+    try:
+        response=httpx.get(cfg.oms_api_base_url.rstrip("/")+"/trades",params={"offset":offset,"limit":count},headers={"Authorization":"Bearer "+token} if token else {},timeout=10)
+        response.raise_for_status()
+        values=response.json()
+    except httpx.HTTPError:
+        raise ValueError("Trade capture system unavailable") from None
+    if not isinstance(values,list) or len(values)>count or any(not isinstance(t,dict) for t in values):
+        raise ValueError("Trade capture system returned an invalid snapshot")
+    return cfg.oms_provider.upper()+" feed",values
 
 FLAGSHIP = dict(
     reference="CITI-FX-1001",

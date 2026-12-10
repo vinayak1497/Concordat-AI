@@ -45,9 +45,10 @@ def register(app, p):
             dict(
                 service="Gemini",
                 status="Configured"
-                if s.genai_enabled and s.gemini_model
+                if s.genai_enabled and s.gemini_model and s.gemini_api_key.get_secret_value()
                 else "Template fallback",
             ),
+            dict(service="OpenRouter free fallback", status="Configured" if s.genai_enabled and s.openrouter_api_key.get_secret_value() else "Disabled"),
             dict(
                 service="n8n",
                 status="Configured" if enabled() else "Simulated delivery",

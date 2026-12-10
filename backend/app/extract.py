@@ -197,6 +197,19 @@ def parse_pages(pages):
                 evidence["instrument"] = {"text": ent.text}
                 break
     narrative = " ".join(pages)
+    for k, pattern in (
+        ("counterparty", r"\b(?:agreed|booked|executed)\s+(?:an?\s+)?(?:FX Forward|FX Spot|FX Swap|Interest Rate Swap|Cash Equities)\s+with\s+([A-Za-z][\w &'-]{0,70}?)(?=[.,;\n]|$)"),
+        ("settlement_date", r"\bsettlement\s+(?:on\s+)?(\d{4}-\d{2}-\d{2}|\d{1,2} [A-Za-z]{3} \d{4})\b"),
+    ):
+        hits=list(re.finditer(pattern,narrative,re.I))
+        if len(hits)==1 and k not in raw:
+            raw[k]=hits[0][1];evidence[k]={"text":hits[0][0]}
+    if raw.get("instrument") in ("FX Forward","FX Spot"):
+        quote=re.search(r"\bagainst\s+([A-Z]{3})\s+at\s+(\d+(?:\.\d+)?)\b",narrative)
+        if quote and re.search(r"\bbuy\s+[A-Z]{3}\s+\d",narrative,re.I):
+            for field,value in (("sell_currency",quote[1]),("forward_rate" if raw["instrument"]=="FX Forward" else "spot_rate",quote[2])):
+                if field not in raw:
+                    raw[field]=value;evidence[field]={"text":quote[0]}
     for m in re.finditer(
         r"\b(buy|sell)\s+([A-Z]{3})\s+([0-9][\d,.]*[KMB]?)\b", narrative, re.I
     ):

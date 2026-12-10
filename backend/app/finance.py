@@ -184,9 +184,10 @@ def priority(internal, external, rows, today=None, counterparty_risk=50):
             - number(internal["quantity"]) * number(internal["price"])
         )
         currency = internal["currency"]
+    deadline = internal.get("settlement_date") or external.get("settlement_date")
     days = (
-        (date.fromisoformat(internal["settlement_date"]) - (today or date.today())).days
-        if internal.get("settlement_date")
+        (date.fromisoformat(deadline) - (today or date.today())).days
+        if deadline
         else 0
     )
     impact = (
@@ -194,6 +195,10 @@ def priority(internal, external, rows, today=None, counterparty_risk=50):
         if currency == "INR" and difference is not None
         else 50
     )
+    if difference is not None and currency != "INR":
+        gross = number(internal["sell_amount"]) if internal.get("sell_amount") else number(internal["quantity"])*number(internal["price"])
+        if gross > 0:
+            impact=min(100,int(10000*difference/gross))
     bad = [r["field"] for r in rows if r["status"] != "MATCHED"]
     factors = dict(
         impact=impact,

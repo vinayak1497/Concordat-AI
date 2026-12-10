@@ -183,6 +183,12 @@ def run(base, browser=False):
         flush=True,
     )
     browser_status = 0
+    unknown=dict(FLAGSHIP, reference="QA-UNIDENTIFIED", counterparty="QA UNRELATED DESK",trade_date="2031-04-01",settlement_date="2031-04-03")
+    req(a,"/documents","POST",files={"file":("unidentified.json",json.dumps(unknown).encode(),"application/json")})
+    assert req(a,"/queue/drain","POST")["state"]=="PROCESSED"
+    missing=next(item for item in req(a,"/cases") if item["terms"].get("reference")=="QA-UNIDENTIFIED")
+    assert missing["outcome"]=="UNRECOGNIZED_TRADE" and missing["result"]["risk"]["disputed_amount"] is None
+    print("Unidentified confirmation retained unknown exposure.",flush=True)
     if browser:
         browser_status = subprocess.run(
             [

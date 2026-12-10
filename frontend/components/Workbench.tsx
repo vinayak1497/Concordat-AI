@@ -167,6 +167,7 @@ export default function Workbench({
       <section className="panel">
         <details>
           <summary>Candidate identification</summary>
+          <p>{r.identification_method==="reviewed_reference" ? "Linked using a previously approved confirmation reference." : r.identification_method==="analyst_review" ? "Internal trade selected through independent review." : "Candidates ranked by the linkage model."}</p>
           {r.ranked.length ? (
             r.ranked.map((v: Data) => (
               <p key={v.id}>
@@ -276,6 +277,11 @@ export default function Workbench({
             !proposal && (
               <>
                 <div className="toolbar">
+                  <button className="button outline" onClick={()=>setReason(
+                    ("Please verify confirmation "+(c.terms.reference||c.document.name)+". "+
+                    (r.rows.filter((row:Data)=>row.status!=="MATCHED").map((row:Data)=>label(row.field)+" is recorded as "+(row.internal??"missing")+" internally and "+(row.external??"missing")+" externally.").join(" ")||
+                    "Please confirm the execution reference and settlement terms.")+" Please provide a corrected confirmation or supporting evidence.").slice(0,2000)
+                  )}>Draft clarification</button>
                   <button
                     disabled={reason.length < 3}
                     className="button outline"

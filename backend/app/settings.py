@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=ROOT / "Secrets" / ".env", extra="ignore", case_sensitive=False
+        env_file=(ROOT / "Secrets" / ".env", ROOT / ".env.local"), extra="ignore", case_sensitive=False
     )
     supabase_url: HttpUrl
     supabase_publishable_key: SecretStr
@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     azure_document_intelligence_max_pages_per_request: int = 2
     azure_document_intelligence_monthly_page_budget: int = 0
     genai_enabled: bool = False
+    openrouter_api_key: SecretStr = SecretStr("")
+    oms_organization_id: str = ""
+    oms_provider: str = "simulated"
+    oms_api_base_url: str = ""
+    oms_api_token: SecretStr = SecretStr("")
     gemini_api_key: SecretStr = SecretStr("")
     gemini_model: str = ""
     genai_timeout_seconds: int = 12

@@ -10,7 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from . import db, services, workflow
 from .extract import validate_file, extract, tabular
 from .finance import normalize, validate_terms, SCHEMAS
-from .oms import simulated
+from .oms import snapshot
 from .security import profile, analyst, manager, admin, desk, approved
 from .settings import settings
 from .limits import RequestLimits
@@ -133,7 +133,7 @@ def oms(
     limit: int = Query(25, ge=1, le=100),
     user=Depends(desk),
 ):
-    return [simulated(i) for i in range(offset, offset + limit)]
+    return snapshot(offset, limit, user["org"])[1]
 
 
 @app.post(P + "/trades/sync")
@@ -142,10 +142,10 @@ def sync(
     offset: int = Query(0, ge=0, le=10000),
     user=Depends(analyst),
 ):
+    source,records=snapshot(offset,count,user["org"])
     with db.engine().begin() as c:
         added = sum(
-            add_trade(c, user, simulated(i), "Simulated OMS")
-            for i in range(offset, offset + count)
+            add_trade(c, user, terms, source) for terms in records
         )
         db.event(c, user, "oms.synchronized", added=added)
     return {"added": added}
@@ -154,7 +154,7 @@ def sync(
 @app.post(P + "/trades")
 def manual(terms: dict[str, str], user=Depends(analyst)):
     with db.engine().begin() as c:
-        added = add_trade(c, user, terms, "Manual demonstration")
+        added = add_trade(c, user, terms, "Manual entry")
         db.event(c, user, "trade.entered", reference=terms.get("reference"))
     return {"added": added}
 

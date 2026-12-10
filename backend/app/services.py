@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from urllib.parse import quote
 import httpx
+from sqlalchemy.exc import SQLAlchemyError
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 from .settings import settings
@@ -78,11 +79,16 @@ def explain(rows, outcome):
         next_step="Compare the source evidence and request written clarification.",
         evidence=fields,
     )
+    if fields:
+        details=[f"{r['field']}: internal {r.get('internal') or 'missing'}, external {r.get('external') or 'missing'}" for r in rows if r["status"]!="MATCHED"]
+        result["facts"]="; ".join(details)+"."
+        if "settlement_instruction" in fields:
+            result["next_step"]="Verify the instruction against the approved SSI master before releasing the confirmation."
+        elif any(k in fields for k in ("forward_rate","sell_amount","price","quantity")):
+            result["next_step"]="Reconcile the disputed economics against the execution record and obtain the counterparty's corrected confirmation."
     cfg = settings()
     if not (
         cfg.genai_enabled
-        and cfg.gemini_model
-        and cfg.gemini_api_key.get_secret_value()
         and fields
     ):
         return result
@@ -93,7 +99,9 @@ def explain(rows, outcome):
             1,
             cfg.genai_max_requests_per_day,
         ):
-            return result
+            raise ValueError("Gemini budget exhausted")
+        if not cfg.gemini_model or not cfg.gemini_api_key.get_secret_value():
+            raise ValueError("Gemini unavailable")
         from google import genai
         from google.genai import types
 
@@ -115,5 +123,22 @@ def explain(rows, outcome):
                 Advice.model_validate_json(reply.text).model_dump(), provider="Gemini"
             )
     except Exception:
-        pass
+        key = cfg.openrouter_api_key.get_secret_value()
+        if key:
+            try:
+                if not reserve("openrouter",datetime.now(timezone.utc).date().isoformat(),1,cfg.genai_max_requests_per_day):
+                    return result
+                response = httpx.post(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    headers={"Authorization": "Bearer " + key},
+                    json={"model":"openrouter/free","max_tokens":400,
+                          "response_format":{"type":"json_object"},
+                          "messages":[{"role":"user","content":"Return JSON with string keys hypothesis and next_step. Suggest a possible cause and verification step for discrepancies in these schema fields only: "+", ".join(fields)}]},
+                    timeout=cfg.genai_timeout_seconds,
+                )
+                response.raise_for_status()
+                advice=Advice.model_validate_json(response.json()["choices"][0]["message"]["content"])
+                result.update(advice.model_dump(),provider="OpenRouter")
+            except (SQLAlchemyError, httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
+                pass
     return result

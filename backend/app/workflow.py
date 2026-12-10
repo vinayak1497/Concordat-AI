@@ -58,8 +58,8 @@ def graph():
         "assess_risk",
         lambda s: {
             "risk": priority(
-                s["selected"].get("terms", s["terms"]), s["terms"], s["rows"],
-                counterparty_risk=s["rules"]["policy"]["counterparty_risks"].get(s["terms"].get("counterparty"),50)
+                s["selected"].get("terms", {}), s["terms"], s["rows"],
+                counterparty_risk=s["rules"]["policy"]["counterparty_risks"].get(s["selected"].get("terms",s["terms"]).get("counterparty"),50)
             )
         },
     )
@@ -72,6 +72,16 @@ def graph():
 
 
 def assess(c, org, terms, forced=None):
+    reviewed=None
+    if not forced and all(terms.get(k) for k in ("reference","counterparty","instrument","trade_date")):
+        hits=db.rows(c,"""select distinct a.trade_id from concordat.approvals a
+            join concordat.cases cs on cs.id=a.case_id join concordat.documents d on d.id=cs.document_id
+            where cs.org=:org and cs.state='RESOLVED' and cs.outcome='MATCHED'
+              and a.decision='APPROVED' and a.trade_id=cs.trade_id and a.checker is not null
+              and d.original @> cast(:identity as jsonb) limit 2""",org=org,identity=json.dumps({k:terms[k] for k in ("reference","counterparty","instrument","trade_date")}))
+        if len(hits)==1:
+            reviewed=hits[0]["trade_id"]
+            forced=reviewed
     params = dict(
         org=org,
         ref=terms.get("reference", ""),
@@ -104,7 +114,7 @@ def assess(c, org, terms, forced=None):
     return (
         result["outcome"],
         result["selected"].get("id"),
-        {k: result[k] for k in ("ranked", "rows", "issues", "risk", "advice","rules")},
+        {**{k: result[k] for k in ("ranked", "rows", "issues", "risk", "advice","rules")},"identification_method":"reviewed_reference" if reviewed else "analyst_review" if forced else "model"},
     )
 
 
@@ -114,6 +124,12 @@ def record_case(c, user, doc, terms, evidence, provider, error=None):
         outcome = "EXTRACTION_REVIEW"
         result["issues"].insert(0, error)
     state = "RESOLVED" if outcome == "MATCHED" else "ASSIGNED"
+    owner=doc["owner_id"]
+    if state=="ASSIGNED":
+        next_owner=db.one(c,"""select p.id from concordat.profiles p left join concordat.cases a on a.assignee=p.id and a.state<>'RESOLVED'
+           where p.org=:org and p.status='APPROVED' and p.role='analyst'
+           group by p.id order by count(a.id),(p.id=:owner) desc,p.id limit 1""",org=user["org"],owner=owner)
+        if next_owner: owner=next_owner["id"]
     case = db.one(
         c,
         """insert into concordat.cases(org,document_id,trade_id,assignee,outcome,state,terms,result)
@@ -121,7 +137,7 @@ def record_case(c, user, doc, terms, evidence, provider, error=None):
         org=user["org"],
         doc=doc["id"],
         tid=trade_id,
-        owner=doc["owner_id"],
+        owner=owner,
         outcome=outcome,
         state=state,
         terms=json.dumps(terms),
@@ -144,7 +160,7 @@ def record_case(c, user, doc, terms, evidence, provider, error=None):
         case["id"],
         outcome=outcome,
         provider=provider,
-        assignee=doc["owner_id"],
+        assignee=owner,
         result=result,
     )
     return case

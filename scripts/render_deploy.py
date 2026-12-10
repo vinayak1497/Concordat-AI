@@ -8,6 +8,8 @@ from pathlib import Path
 
 def run(origin, admin_email):
     cfg = dotenv_values(Path("Secrets/.env"))
+    if Path(".env.local").exists():
+        cfg.update(dotenv_values(".env.local"))
     allowed = {k.upper() for k in Settings.model_fields}
     values = {
         k: v
