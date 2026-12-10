@@ -1,0 +1,25 @@
+{
+  "version": "synthetic-lr-1",
+  "features": [
+    "reference",
+    "instrument",
+    "counterparty",
+    "asset",
+    "date",
+    "settlement",
+    "size",
+    "price"
+  ],
+  "intercept": -17.895927617172426,
+  "coefficients": [
+    6.405041539510684,
+    -6.145851785975971,
+    -0.5423802118494279,
+    -7.263866916792644,
+    10.008082110958885,
+    6.822111134471625,
+    24.93921116671035,
+    0.9255804123313082
+  ],
+  "threshold": 0.8
+}

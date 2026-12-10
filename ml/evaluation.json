@@ -1,0 +1,33 @@
+{
+  "seed": 731,
+  "train_ids": 7000,
+  "validation_ids": 1500,
+  "test_ids": 1500,
+  "metrics": {
+    "logistic": {
+      "precision": 0.9993328885923949,
+      "recall": 0.9986666666666667,
+      "f1": 0.9989996665555185,
+      "false_positive_rate": 0.0003333333333333333,
+      "threshold": 0.8,
+      "batch_ms_per_pair": 0.0008291333344661527,
+      "rank_one": 0.9993333333333333
+    },
+    "gradient_boosting": {
+      "precision": 0.9993337774816788,
+      "recall": 1.0,
+      "f1": 0.9996667777407531,
+      "false_positive_rate": 0.0003333333333333333,
+      "threshold": 0.8,
+      "batch_ms_per_pair": 0.0013721111075331767,
+      "rank_one": 0.9993333333333333
+    },
+    "weighted_baseline": {
+      "precision": 1.0,
+      "recall": 0.8366666666666667,
+      "f1": 0.911070780399274,
+      "false_positive_rate": 0.0,
+      "threshold": 0.89
+    }
+  }
+}
