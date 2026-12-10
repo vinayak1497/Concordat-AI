@@ -1,12 +1,23 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/inter";
+import "@fontsource-variable/geist-mono";
 import "./style.css";
+import "./landing.css";
+
 export const metadata: Metadata = {
   title: "Concordat AI | Trade confirmation and matching",
   description:
-    "Review trade confirmations, reconcile financial terms and resolve exceptions with independent approval.",
+    "Bring every trade, confirmation and exception into one intelligent workspace. Extract intelligently. Match precisely. Resolve confidently.",
+  applicationName: "Concordat AI",
+  openGraph: {
+    title: "Concordat AI | Trade confirmation and matching",
+    description:
+      "Intelligent trade confirmation, matching and exception resolution in one workspace.",
+    type: "website",
+  },
 };
-export default function Layout({ children }: { children: React.ReactNode }) {
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>{children}</body>
