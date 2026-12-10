@@ -258,7 +258,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.45, ease }}
-          className="lp-hero-sub mx-auto mt-6 max-w-[540px] text-center text-[18px] leading-[1.5] tracking-[-0.015em]"
+          className="lp-hero-sub mx-auto mt-6 w-full text-center text-[18px] leading-[1.5] tracking-[-0.015em]"
         >
           Intelligent trade confirmation, matching and exception resolution.
           All in one workspace.
