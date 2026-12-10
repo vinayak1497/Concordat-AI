@@ -1,0 +1,7 @@
+{
+  "approved_mappings": 7,
+  "held_out_documents": 14,
+  "before_correct": 0,
+  "after_correct": 14,
+  "metric": "Exact counterparty canonicalization on known reviewed aliases"
+}

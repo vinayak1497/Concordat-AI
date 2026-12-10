@@ -1,0 +1,44 @@
+name: Verify Concordat
+on: [push, pull_request]
+jobs:
+  financial-workflow:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: https://example.invalid
+      SUPABASE_SECRET_KEY: test-fixture
+      SUPABASE_PUBLISHABLE_KEY: test-fixture
+      DATABASE_URL: postgresql://localhost/concordat_test
+      GENAI_ENABLED: "false"
+      AZURE_DOCUMENT_INTELLIGENCE_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r backend/requirements.txt pytest
+      - run: python -m pytest -q backend/tests
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.invalid
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: public-fixture
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000/api/v1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm start > /tmp/concordat-next.log 2>&1 &
+          for i in {1..30}; do curl -fsS http://localhost:3000 >/dev/null && break; sleep 1; done
+          TEST_BROWSER=chromium npx playwright test public.spec.ts
+

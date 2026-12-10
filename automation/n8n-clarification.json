@@ -1,0 +1,29 @@
+{
+  "name": "Concordat clarification receiver",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "concordat-clarification",
+        "responseMode": "onReceived",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "name": "Receive clarification",
+      "id": "12673f37-6616-491a-996a-f6756805261f",
+      "webhookId": "f9d537f8-c7b1-4a2f-8b7a-2bf490ac87a9"
+    }
+  ],
+  "connections": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

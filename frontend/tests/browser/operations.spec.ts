@@ -1,0 +1,93 @@
+import { test, expect, Page } from "@playwright/test";
+const raw = process.env.CONCORDAT_QA_ACCOUNTS;
+test.skip(
+  !raw,
+  "Requires isolated live QA accounts provisioned by scripts.verify_live --browser.",
+);
+test("analyst and manager resolve a new confirmation through the deployed UI", async ({
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(240000);
+  const accounts = JSON.parse(raw!);
+  async function login(role: string) {
+    const ctx = await browser.newContext({ baseURL });
+    const p = await ctx.newPage();
+    await p.goto("/login");
+    await p.getByLabel("Work email").fill(accounts[role].email);
+    await p
+      .getByLabel("Password", { exact: true })
+      .fill(accounts[role].password);
+    await p.getByRole("button", { name: "Log in", exact: true }).click();
+    await expect(p.getByRole("heading", { name: "Overview" })).toBeVisible({
+      timeout: 30000,
+    });
+    return p;
+  }
+  const a = await login("analyst");
+  await a
+    .getByRole("button", { name: "Confirmation inbox", exact: true })
+    .first()
+    .click();
+  await a
+    .locator('input[type="file"]')
+    .setInputFiles("../sample-data/forward-confirmation.txt");
+  await expect(a.getByText("QUEUED", { exact: true })).toBeVisible({
+    timeout: 25000,
+  });
+  await a.getByRole("button", { name: "Process next document" }).click();
+  await expect(
+    a.getByText("Document processed.", { exact: false }),
+  ).toBeVisible({ timeout: 65000 });
+  await a
+    .getByRole("button", { name: "Matching workbench", exact: true })
+    .first()
+    .click();
+  await a
+    .getByRole("row")
+    .filter({ hasText: "forward-confirmation.txt" })
+    .getByRole("button", { name: "Inspect" })
+    .click();
+  await a.getByText("Original document and extraction evidence").click();
+  await expect(a.getByText("Open original file")).toBeVisible();
+  await a.getByText("Propose reviewed terms").click();
+  await a.getByLabel("Forward rate", { exact: true }).fill("85.20");
+  await a.getByLabel("Sell amount", { exact: true }).fill("85200000");
+  await a
+    .getByLabel("Investigation note or decision reason")
+    .fill(
+      "Revised counterparty confirmation verified against the execution record.",
+    );
+  await a.getByRole("button", { name: "Submit for approval" }).click();
+  await expect(a.getByText("Pending proposal", { exact: true })).toBeVisible({
+    timeout: 30000,
+  });
+  const m = await login("operations_manager");
+  await m
+    .getByRole("button", { name: "Approvals", exact: true })
+    .first()
+    .click();
+  await m
+    .getByRole("row")
+    .filter({ hasText: "forward-confirmation.txt" })
+    .getByRole("button", { name: "Inspect" })
+    .click();
+  await m
+    .getByLabel("Investigation note or decision reason")
+    .fill("Independently verified the revised economics.");
+  await m.getByRole("button", { name: "Approve and rematch" }).click();
+  await expect(
+    m.getByRole("button", { name: "Generate confirmation PDF" }),
+  ).toBeVisible({ timeout: 30000 });
+  const admin = await login("administrator");
+  await admin
+    .getByRole("button", { name: "Users", exact: true })
+    .first()
+    .click();
+  await expect(
+    admin.getByRole("cell", { name: "Synthetic analyst", exact: true }),
+  ).toBeVisible();
+  await a.context().close();
+  await m.context().close();
+  await admin.context().close();
+});

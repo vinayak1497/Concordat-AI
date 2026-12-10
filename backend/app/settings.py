@@ -5,8 +5,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[2]
 
+
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=ROOT / "Secrets" / ".env", extra="ignore", case_sensitive=False)
+    model_config = SettingsConfigDict(
+        env_file=ROOT / "Secrets" / ".env", extra="ignore", case_sensitive=False
+    )
     supabase_url: HttpUrl
     supabase_publishable_key: SecretStr
     supabase_secret_key: SecretStr
@@ -31,14 +34,19 @@ class Settings(BaseSettings):
     gemini_model: str = ""
     genai_timeout_seconds: int = 12
     genai_max_requests_per_day: int = 0
-    matching_min_score: float = Field(.95, ge=0, le=1)
-    matching_min_margin: float = Field(.1, ge=0, le=1)
+    matching_min_score: float = Field(0.95, ge=0, le=1)
+    matching_min_margin: float = Field(0.1, ge=0, le=1)
     queue_max_attempts: int = Field(3, ge=1, le=10)
     queue_visibility_timeout_seconds: int = 300
     bootstrap_admin_email: str = ""
+    n8n_enabled: bool = False
+    n8n_events_webhook_url: str = ""
+    n8n_webhook_signing_secret: SecretStr = SecretStr("")
+    n8n_inbound_signing_secret: SecretStr = SecretStr("")
+    webhook_max_clock_skew_seconds: int = Field(300, ge=1, le=600)
     bootstrap_admin_password: SecretStr = SecretStr("")
+
 
 @lru_cache
 def settings():
     return Settings()
-

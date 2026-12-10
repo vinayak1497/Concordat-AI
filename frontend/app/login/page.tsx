@@ -1,1 +1,4 @@
-import Account from "../../components/Account";export default function Page(){return <Account/>}
+import Account from "../../components/Account";
+export default function Page() {
+  return <Account />;
+}
