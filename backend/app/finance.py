@@ -164,26 +164,28 @@ def validate_terms(t):
 
 
 def priority(internal, external, rows, today=None, counterparty_risk=50):
-    difference, currency = None, None
-    if (
-        internal.get("sell_currency")
-        and internal.get("sell_currency") == external.get("sell_currency")
-        and all(t.get("sell_amount") for t in (internal, external))
-    ):
-        difference = abs(
-            number(external["sell_amount"]) - number(internal["sell_amount"])
-        )
-        currency = internal["sell_currency"]
-    if (
-        internal.get("instrument") == "Cash Equities"
-        and internal.get("currency") == external.get("currency")
-        and all(t.get("quantity") and t.get("price") for t in (internal, external))
-    ):
-        difference = abs(
-            number(external["quantity"]) * number(external["price"])
-            - number(internal["quantity"]) * number(internal["price"])
-        )
-        currency = internal["currency"]
+    with localcontext() as ctx:
+        ctx.prec = 90
+        difference, currency = None, None
+        if (
+            internal.get("sell_currency")
+            and internal.get("sell_currency") == external.get("sell_currency")
+            and all(t.get("sell_amount") for t in (internal, external))
+        ):
+            difference = abs(
+                number(external["sell_amount"]) - number(internal["sell_amount"])
+            )
+            currency = internal["sell_currency"]
+        if (
+            internal.get("instrument") == "Cash Equities"
+            and internal.get("currency") == external.get("currency")
+            and all(t.get("quantity") and t.get("price") for t in (internal, external))
+        ):
+            difference = abs(
+                number(external["quantity"]) * number(external["price"])
+                - number(internal["quantity"]) * number(internal["price"])
+            )
+            currency = internal["currency"]
     deadline = internal.get("settlement_date") or external.get("settlement_date")
     days = (
         (date.fromisoformat(deadline) - (today or date.today())).days

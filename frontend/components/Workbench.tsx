@@ -46,11 +46,12 @@ export default function Workbench({
       await api("/cases/" + c.id + "/" + name, "POST", body);
       await refresh();
     }, msg);
-  async function action(kind: string) {
+  async function action(kind: string, recordedExternally = false) {
     await submit(
       "actions",
       {
         action: kind,
+        recorded_externally: recordedExternally,
         note: reason,
         assignee: kind === "ASSIGN" ? assignment : null,
       },
@@ -285,17 +286,17 @@ export default function Workbench({
                   <button
                     disabled={reason.length < 3}
                     className="button outline"
-                    onClick={() => action("OUTREACH")}
+                    onClick={() => action("OUTREACH", !c.automated_outreach)}
                   >
-                    Simulate clarification request
+                    {c.automated_outreach ? "Queue clarification request" : "Record a request sent externally"}
                   </button>
                   {c.state === "AWAITING_COUNTERPARTY" && (
                     <button
                       disabled={reason.length < 3}
                       className="button outline"
-                      onClick={() => action("RESPONSE")}
+                      onClick={() => action("RESPONSE", true)}
                     >
-                      Record simulated reply
+                      Record counterparty reply
                     </button>
                   )}
                   {m && (

@@ -331,6 +331,7 @@ def detail(id: UUID, user=Depends(desk)):
             "select * from concordat.approvals where case_id=:id order by created_at desc",
             id=id,
         )
+        case["automated_outreach"] = automation.enabled()
         return case
 
 
@@ -458,6 +459,7 @@ def decide(id: UUID, body: Decision, user=Depends(manager)):
 
 
 class Action(BaseModel):
+    recorded_externally: bool = False
     action: Literal["OUTREACH", "RESPONSE", "ESCALATE", "ASSIGN", "REOPEN"]
     note: str = Field(min_length=3, max_length=2000)
     assignee: UUID | None = None
@@ -504,7 +506,9 @@ def act(id: UUID, body: Action, user=Depends(desk)):
             id=id,
         )
         delivery = "simulated" if body.action in ("OUTREACH", "RESPONSE") else None
-        if body.action == "OUTREACH" and automation.enabled():
+        if body.recorded_externally and body.action in ("OUTREACH", "RESPONSE"):
+            delivery = "recorded_external"
+        elif body.action == "OUTREACH" and automation.enabled():
             db.one(
                 c,
                 "insert into concordat.outbox(org,case_id,body) values(:org,:id,:body) returning id",

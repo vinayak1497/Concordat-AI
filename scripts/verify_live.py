@@ -5,7 +5,7 @@ from pathlib import Path
 import httpx
 from backend.app import db
 from backend.app.services import supa
-from backend.app.oms import FLAGSHIP
+from backend.app.oms import FLAGSHIP, EXTERNAL
 
 
 def run(base, browser=False):
@@ -189,6 +189,12 @@ def run(base, browser=False):
     missing=next(item for item in req(a,"/cases") if item["terms"].get("reference")=="QA-UNIDENTIFIED")
     assert missing["outcome"]=="UNRECOGNIZED_TRADE" and missing["result"]["risk"]["disputed_amount"] is None
     print("Unidentified confirmation retained unknown exposure.",flush=True)
+    req(a, "/documents", "POST", files={"file": ("reviewed-reference.json", json.dumps(EXTERNAL).encode(), "application/json")})
+    assert req(a, "/queue/drain", "POST")["state"] == "PROCESSED"
+    replay = next(item for item in req(a, "/cases") if item["name"] == "reviewed-reference.json")
+    assert replay["result"]["identification_method"] == "reviewed_reference"
+    assert replay["outcome"] == "UNMATCHED"
+    print("Approved historical identity reused; new disputed economics still detected.", flush=True)
     if browser:
         browser_status = subprocess.run(
             [

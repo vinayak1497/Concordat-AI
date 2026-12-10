@@ -28,3 +28,11 @@ Open http://localhost:3000/login. Supabase verifies the credentials. Approved ad
 ## Verification
 
 From the root run `.venv/Scripts/python -m pytest -q backend/tests`. In `frontend`, run `npm test` and `npm run build`. The public browser suite runs with `npx playwright test public.spec.ts` against a running site. The authenticated integration suite provisions a separate synthetic QA desk.
+
+## Connected workflows
+
+To connect a desk's trade capture system, set server-side `OMS_ORGANIZATION_ID` to its organization UUID, `OMS_PROVIDER` to the source name, and `OMS_API_BASE_URL` to its HTTPS endpoint. The adapter requests `GET /trades?offset=0&limit=30` and expects an array of canonical trade records as illustrated in `sample-data`. Set `OMS_API_TOKEN` for bearer authentication. The mock provider generates demonstration trades. Analysts can also import their desk's executions through the blotter.
+
+With `GENAI_ENABLED=true` and a positive daily request cap, discrepancy explanations try Gemini first and OpenRouter's free router second. Both receive only disputed schema field names. Actual values remain in the local evidence summary. The case records which provider supplied its advice.
+
+New exceptions route to an approved desk analyst by open workload. Supabase checks overdue settlement dates hourly. Staff can record outreach sent through their existing channels and log the reply. Configured n8n installations can queue requests for signed delivery. Independent approvals can establish a counterparty alias or a reusable reference within a desk. Every new confirmation still undergoes financial comparison.
