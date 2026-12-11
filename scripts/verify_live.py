@@ -221,8 +221,14 @@ def run(base, browser=False):
         req(m,path+"/decision","POST",json={"decision":"APPROVED","reason":"Independently verified booking."})
     learning = req(admin,"/learning")
     report = learning["evaluation"]
-    assert report["training_trades"] + report["held_out_trades"] == 7
+    assert report["training_trades"] + report.get("validation_trades",0) + report["held_out_trades"] == 7
     print("Historical model evaluation:",learning["model"],report,flush=True)
+    from scripts.benchmark_confirmations import benchmark
+    from backend.app.policy import active
+    with db.engine().connect() as c:
+        weights = db.one(c,"select weights from concordat.desk_models where org=:org",org=org)["weights"]
+        thresholds = active(c,org)["policy"]
+    print("Independent 100-trade synthetic benchmark:", benchmark(weights,thresholds),flush=True)
     if browser:
         browser_status = subprocess.run(
             [

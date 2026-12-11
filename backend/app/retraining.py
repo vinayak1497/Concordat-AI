@@ -13,7 +13,7 @@ def fit(history, policy):
     if len(history) < 5:
         return baseline, {"approved_trades": len(history), "status": "Awaiting five distinct approved trades"}
     split = len(history) - max(1, math.ceil(len(history) / 5))
-    train, test = history[:split], history[split:]
+    train, validation, test = history[:split-1], history[split-1:split], history[split:]
     train_candidates = [{"id": r["id"], "terms": r["internal"]} for r in train]
     pairs = []
     for r in train:
@@ -30,9 +30,9 @@ def fit(history, policy):
             weights = [w + .03 * error * x for w,x in zip(weights,row)]
     version = hashlib.sha256(json.dumps([weights,bias]).encode()).hexdigest()[:12]
     trained = dict(baseline, coefficients=weights, intercept=bias, version="desk-"+version)
-    def evaluate(weights):
+    def evaluate(weights, examples):
         correct = wrong = 0
-        for r in test:
+        for r in examples:
             ranked = rank(r["original"], r["candidates"], weights)
             if identify(ranked, policy["min_score"], policy["min_margin"]) == "IDENTIFIED":
                 if ranked[0]["id"] == r["id"]:
@@ -40,10 +40,12 @@ def fit(history, policy):
                 else:
                     wrong += 1
         return correct, wrong
-    before, after = evaluate(baseline), evaluate(trained)
-    selected = trained if after[0] >= before[0] and after[1] <= before[1] else baseline
+    old, new = evaluate(baseline, validation), evaluate(trained, validation)
+    selected = trained if new[0] >= old[0] and new[1] <= old[1] else baseline
+    before, after = evaluate(baseline,test), evaluate(trained,test)
+    deployed = evaluate(selected,test)
     fields = [(r["original"].get(k),r["approved"][k]) for r in test for k in required(r["approved"]) if k in r["approved"]]
-    return selected, dict(approved_trades=len(history), training_trades=split, held_out_trades=len(test),
+    return selected, dict(approved_trades=len(history), training_trades=len(train), validation_trades=len(validation), active_correct=deployed[0], active_wrong=deployed[1], held_out_trades=len(test),
         matching_correct=after[0], matching_wrong=after[1], baseline_correct=before[0], baseline_wrong=before[1],
         evaluated_model=trained["version"], reviewed_fields=len(fields), fields_agreeing=sum(x==y for x,y in fields),
         status="Evaluated")
@@ -62,7 +64,7 @@ def refresh(c, org, policy):
         ) grouped order by created_at desc,id limit 120""",org=org)
     history.reverse()
     from .workflow import candidates_for
-    for r in history[-max(1,math.ceil(len(history)/5)):]:
+    for r in history[-(1+math.ceil(len(history)/5)):]:
         r["candidates"] = candidates_for(c,org,r["original"])
     weights, report = fit(history,policy)
     db.one(c,"""insert into concordat.desk_models(org,weights,report) values(:org,cast(:w as jsonb),cast(:r as jsonb))

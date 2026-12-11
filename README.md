@@ -36,3 +36,9 @@ To connect a desk's trade capture system, set server-side `OMS_ORGANIZATION_ID` 
 With `GENAI_ENABLED=true` and a positive daily request cap, discrepancy explanations try Gemini first and OpenRouter's free router second. Both receive only disputed schema field names. Actual values remain in the local evidence summary. The case records which provider supplied its advice.
 
 New exceptions route to an approved desk analyst by open workload. Supabase checks overdue settlement dates hourly. Staff can record outreach sent through their existing channels and log the reply. Configured n8n installations can queue requests for signed delivery. Independent approvals can establish a counterparty alias or a reusable reference within a desk. Every new confirmation still undergoes financial comparison.
+
+## Automatic processing and desk retraining
+
+While the API is running, its worker wakes on upload and checks the persistent queue every 20 seconds. It resumes queued work on service startup. A suspended free Render instance resumes when it receives traffic. The inbox refreshes queued document status automatically.
+
+Each independent approval that resolves a trade refreshes the organization's model using up to 120 distinct approved executions. With five or more, Concordat fits logistic weights on the earliest training trades, validates the candidate against the bundled baseline, and evaluates both on the newest 20 percent (rounded up). The validation trade is separate from the test set. Each stored case records its model version. Under Learning, extraction agreement compares original fields with approved terms, which can include legitimate economic corrections. The end-to-end verifier also measures extraction against known source values on independent synthetic documents.
