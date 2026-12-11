@@ -1,12 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import Brand from "./Brand";
 import ThemeToggle from "./ui/sun-moon-theme-toggle";
-import { api, auth, roles, workspacePath } from "../lib/api";
+import { auth, roles, warmApi } from "../lib/api";
 type Values = {
   email: string;
   password: string;
@@ -27,8 +27,20 @@ export default function Account({
     formState: { isSubmitting },
   } = useForm<Values>();
   const [error, setError] = useState(""),
-    [done, setDone] = useState(false);
+    [done, setDone] = useState(false),
+    [slow, setSlow] = useState(false);
   const router = useRouter();
+  useEffect(() => {
+    void warmApi();
+  }, []);
+  useEffect(() => {
+    if (!isSubmitting) {
+      setSlow(false);
+      return;
+    }
+    const timer = setTimeout(() => setSlow(true), 4000);
+    return () => clearTimeout(timer);
+  }, [isSubmitting]);
   async function submit(v: Values) {
     setError("");
     try {
@@ -57,7 +69,9 @@ export default function Account({
           password: v.password,
         });
         if (error) throw error;
-        router.replace(workspacePath(await api("/me")));
+        // The workspace loads its own profile and routes administrators from
+        // there, so the sign-in button never waits on a sleeping API.
+        router.replace("/workspace");
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to sign in.");
@@ -170,6 +184,12 @@ export default function Account({
                   ? "Request access"
                   : "Log in"}
             </button>
+            {slow && !error && (
+              <p className="notice" role="status">
+                The workspace service is waking up. Your sign-in will continue
+                on its own.
+              </p>
+            )}
             <Link href={registering ? "/login" : "/register"}>
               {registering
                 ? "Already registered? Log in"

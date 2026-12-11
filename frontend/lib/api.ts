@@ -1,9 +1,64 @@
 import { createBrowserClient } from "@supabase/ssr";
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+// A free Render instance sleeps when idle and can take a minute to resume.
+const REQUEST_TIMEOUT_MS = 90_000;
+const RETRYABLE_STATUSES = new Set([502, 503, 504]);
+// While a sleeping instance boots, Render answers 502 for a few seconds. Space
+// the retries out so a cold start of roughly a minute can complete unnoticed.
+const RETRY_DELAYS_MS = [3_000, 6_000, 12_000, 15_000, 15_000, 15_000];
+const STARTING_MESSAGE =
+  "The workspace service is waking up. Please try again in a moment.";
+const timeoutMessage =
+  "The workspace service is still starting. Please try again in a moment.";
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+async function getWithRetry(url: string, init: RequestInit) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url, {
+        ...init,
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+      if (!RETRYABLE_STATUSES.has(res.status)) return res;
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "TimeoutError")
+        throw Error(timeoutMessage);
+    }
+    if (attempt >= RETRY_DELAYS_MS.length) throw Error(STARTING_MESSAGE);
+    await sleep(RETRY_DELAYS_MS[attempt]);
+  }
+}
+async function send(url: string, init: RequestInit) {
+  try {
+    return await fetch(url, {
+      ...init,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+  } catch (error) {
+    throw Error(
+      error instanceof DOMException && error.name === "TimeoutError"
+        ? timeoutMessage
+        : STARTING_MESSAGE,
+    );
+  }
+}
 export function auth() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
     key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) throw Error("Workspace authentication is not configured.");
   return createBrowserClient(url, key);
+}
+export async function warmApi() {
+  // Start waking the API before the user submits, so the cold start overlaps
+  // with typing instead of blocking the sign-in button.
+  try {
+    await fetch(new URL("/health", API_BASE).toString(), {
+      cache: "no-store",
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+  } catch {
+    // Best effort: the real request still runs and reports its own error.
+  }
 }
 export async function api(path: string, method = "GET", body?: unknown) {
   const {
@@ -11,23 +66,25 @@ export async function api(path: string, method = "GET", body?: unknown) {
   } = await auth().auth.getSession();
   if (!session) throw Error("Sign in required.");
   const multipart = body instanceof FormData;
-  const res = await fetch(
-    (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1") +
-      path,
-    {
-      method,
-      headers: {
-        Authorization: "Bearer " + session.access_token,
-        ...(body && !multipart ? { "Content-Type": "application/json" } : {}),
-      },
-      body: body
-        ? multipart
-          ? (body as FormData)
-          : JSON.stringify(body)
-        : undefined,
-      cache: "no-store",
+  const init: RequestInit = {
+    method,
+    headers: {
+      Authorization: "Bearer " + session.access_token,
+      ...(body && !multipart ? { "Content-Type": "application/json" } : {}),
     },
-  );
+    body: body
+      ? multipart
+        ? (body as FormData)
+        : JSON.stringify(body)
+      : undefined,
+    cache: "no-store",
+  };
+  // Only reads are retried: replaying a write could duplicate an approval or a
+  // trade if the first attempt reached the API but its response was lost.
+  const res =
+    method === "GET"
+      ? await getWithRetry(API_BASE + path, init)
+      : await send(API_BASE + path, init);
   if (!res.ok) {
     const e = await res.json().catch(() => ({}));
     throw Error(

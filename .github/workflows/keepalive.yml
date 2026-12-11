@@ -1,0 +1,31 @@
+name: Keep API awake
+
+# Render's free plan sleeps after 15 minutes without traffic and then answers
+# 502 while the instance boots. Ping it during desk hours so the first person
+# to open the workspace does not pay the cold start. Kept to a 15-hour window
+# because free instance hours are pooled across the whole Render workspace.
+on:
+  schedule:
+    # 03:00-17:59 UTC, roughly 08:30-23:30 IST.
+    - cron: "*/10 3-17 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: keep-api-awake
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Wake the Render API
+        run: |
+          for attempt in 1 2 3; do
+            if curl -fsS --max-time 90 https://concordat-ai-api.onrender.com/health; then
+              exit 0
+            fi
+            echo "Health check failed (attempt ${attempt}); retrying in 20s." >&2
+            sleep 20
+          done
+          exit 1
