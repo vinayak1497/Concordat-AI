@@ -7,6 +7,7 @@ from uuid import UUID
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, Query
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, Field
 from sqlalchemy.exc import SQLAlchemyError
 from . import db, services, workflow
@@ -58,6 +59,7 @@ async def lifespan(app):
 
 
 app = FastAPI(lifespan=lifespan,title="Concordat AI", version="1.0")
+app.add_middleware(GZipMiddleware, minimum_size=1500, compresslevel=2)
 app.add_middleware(RequestLimits, max_bytes=settings().max_upload_mb * 1024**2 + 65536)
 app.add_middleware(
     CORSMiddleware,
@@ -334,11 +336,13 @@ def scope(c, user, id, lock=False):
 
 
 @app.get(P + "/cases")
-def cases(user=Depends(desk)):
+def cases(summary: bool = False, user=Depends(desk)):
+    columns = ("a.id,a.state,a.outcome,a.updated_at,a.terms->>'reference' as reference,"
+               "a.result->'risk'->>'priority' as priority") if summary else "a.*"
     with db.engine().begin() as c:
         return db.rows(
             c,
-            "select a.*,d.name from concordat.cases a join concordat.documents d on a.document_id=d.id where a.org=:org and (a.assignee=:uid or :mgr) order by (a.state='RESOLVED'),(a.result->'risk'->>'score')::int desc,a.created_at desc limit 200",
+            f"select {columns},d.name from concordat.cases a join concordat.documents d on a.document_id=d.id where a.org=:org and (a.assignee=:uid or :mgr) order by (a.state='RESOLVED'),(a.result->'risk'->>'score')::int desc,a.created_at desc limit 200",
             org=user["org"],
             uid=user["id"],
             mgr=user["role"] == "operations_manager",
@@ -346,32 +350,36 @@ def cases(user=Depends(desk)):
 
 
 @app.get(P + "/cases/{id}")
-def detail(id: UUID, user=Depends(desk)):
-    with db.engine().begin() as c:
-        case = scope(c, user, id)
-        doc = db.one(
-            c, "select * from concordat.documents where id=:d", d=case["document_id"]
-        )
-        case["document"] = dict(
-            name=doc["name"],
-            original=doc["original"],
-            evidence=doc["evidence"],
-            provider=doc["provider"],
-            url=services.signed(settings().storage_external_bucket, doc["path"]),
-        )
-        case["history"] = db.rows(
-            c,
-            "select event,created_at,role,detail from concordat.events where org=:org and entity=:id order by id desc",
-            org=user["org"],
-            id=id,
-        )
-        case["approvals"] = db.rows(
-            c,
-            "select * from concordat.approvals where case_id=:id order by created_at desc",
-            id=id,
-        )
-        case["automated_outreach"] = automation.enabled()
-        return case
+def detail(id: UUID, compact: bool = False, user=Depends(desk)):
+    with db.engine().connect() as c:
+        case = db.one(c, """select a.*,d.path as source_path,
+          jsonb_build_object('name',d.name,'original',d.original,'evidence',d.evidence,'provider',d.provider) as document,
+          coalesce((select jsonb_agg(jsonb_build_object('event',e.event,'created_at',e.created_at,'role',e.role,
+            'detail',case when :compact then jsonb_build_object('note',e.detail->'note','reason',e.detail->'reason') else e.detail end)
+            order by e.id desc) from concordat.events e where e.org=a.org and e.entity=a.id),'[]') as history,
+          coalesce((select jsonb_agg(to_jsonb(p) order by p.created_at desc) from concordat.approvals p
+            where p.case_id=a.id),'[]') as approvals
+          from concordat.cases a join concordat.documents d on a.document_id=d.id
+          where a.id=:id and a.org=:org and (a.assignee=:uid or :mgr)""",
+          id=id,org=user["org"],uid=user["id"],mgr=user["role"]=="operations_manager",compact=compact)
+    if not case:
+        raise HTTPException(404,"Case unavailable")
+    path = case.pop("source_path")
+    if not compact:
+        case["document"]["url"] = services.signed(settings().storage_external_bucket,path)
+    case["automated_outreach"] = automation.enabled()
+    return case
+
+
+@app.get(P + "/cases/{id}/source")
+def source(id: UUID,user=Depends(desk)):
+    with db.engine().connect() as c:
+        doc = db.one(c,"""select d.path from concordat.cases a join concordat.documents d on d.id=a.document_id
+            where a.id=:id and a.org=:org and (a.assignee=:uid or :mgr)""",
+            id=id,org=user["org"],uid=user["id"],mgr=user["role"]=="operations_manager")
+    if not doc:
+        raise HTTPException(404,"Case unavailable")
+    return {"url":services.signed(settings().storage_external_bucket,doc["path"])}
 
 
 class Proposal(BaseModel):

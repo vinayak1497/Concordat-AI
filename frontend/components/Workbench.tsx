@@ -1,5 +1,6 @@
 "use client";
 import { TermsEditor } from "./TermsEditor";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../lib/api";
 type Data = Record<string, any>;
@@ -32,6 +33,14 @@ export default function Workbench({
   refresh: () => Promise<void>;
   act: (fn: () => Promise<unknown>, message: string) => Promise<void>;
 }) {
+  const [sourceOpen, setSourceOpen] = useState(false);
+  const source = useQuery({
+    queryKey: ["source", c.id, c.revision],
+    queryFn: () => api("/cases/" + c.id + "/source"),
+    enabled: sourceOpen,
+    retry: false,
+    gcTime: 0,
+  });
   const [reason, setReason] = useState(""),
     [trade, setTrade] = useState(c.trade_id || c.result.ranked[0]?.id || ""),
     [terms, setTerms] = useState<Record<string, string>>(c.terms),
@@ -134,21 +143,21 @@ export default function Workbench({
         </section>
       </div>
       <section className="panel">
-        <details>
+        <details onToggle={e => setSourceOpen(e.currentTarget.open)}>
           <summary>Original document and extraction evidence</summary>
           <div className="detailgrid">
             <div>
-              <a
+              {sourceOpen && (source.data ? <><a
                 className="textbtn"
-                href={c.document.url}
+                href={source.data.url}
                 target="_blank"
                 rel="noreferrer"
               >
                 Open original file
               </a>
               {c.document.name.toLowerCase().endsWith(".pdf") && (
-                <iframe title="Source confirmation" src={c.document.url} />
-              )}
+                <iframe title="Source confirmation" src={source.data.url} />
+              )}</> : source.isError ? <button onClick={() => source.refetch()}>Retry opening original</button> : <span role="status">Opening original file…</span>)}
             </div>
             <div>
               <Fields data={c.document.original || {}} />

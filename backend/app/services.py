@@ -8,6 +8,9 @@ from .settings import settings
 from .db import reserve
 
 
+supabase_http = httpx.Client(timeout=20, limits=httpx.Limits(max_connections=16, max_keepalive_connections=8, keepalive_expiry=60))
+
+
 def supa(path, method="GET", *, admin=True, bearer=None, **kwargs):
     cfg = settings()
     secret = (
@@ -19,13 +22,13 @@ def supa(path, method="GET", *, admin=True, bearer=None, **kwargs):
     elif secret.startswith("ey"):
         headers["Authorization"] = "Bearer " + secret
     try:
-        response = httpx.request(
+        request = httpx.Request(
             method,
             str(cfg.supabase_url).rstrip("/") + path,
             headers=headers,
-            timeout=20,
             **kwargs,
         )
+        response = supabase_http.send(request)
     except httpx.HTTPError:
         raise HTTPException(503, "Supabase is unavailable")
     if not response.is_success:

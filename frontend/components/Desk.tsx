@@ -1,7 +1,7 @@
 "use client";
 import { TermsEditor } from "./TermsEditor";
 import PolicyPanel from "./PolicyPanel";
-import {usePathname,useRouter} from "next/navigation";
+import {usePathname} from "next/navigation";
 import {workspacePath} from "../lib/api";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -40,10 +40,12 @@ function Table({
   data,
   cols,
   open,
+  prepare,
 }: {
   data: Row[];
   cols: string[];
   open?: (r: Row) => void;
+  prepare?: (r: Row) => void;
 }) {
   const columns: ColumnDef<Row>[] = cols.map((k) => ({
     accessorKey: k,
@@ -85,7 +87,7 @@ function Table({
               ))}
               {open && (
                 <td>
-                  <button onClick={() => open(r.original)}>Inspect</button>
+                  <button onFocus={() => prepare?.(r.original)} onMouseEnter={() => prepare?.(r.original)} onClick={() => open(r.original)}>Inspect</button>
                 </td>
               )}
             </tr>
@@ -110,7 +112,7 @@ const icons = {
 };
 type Page = keyof typeof icons;
 function Desk() {
-  const pathname = usePathname(), router = useRouter();
+  const pathname = usePathname();
   const client = useQueryClient();
   const detailRequest = useRef(0);
   const [loadingDetail, setLoadingDetail] = useState(false);
@@ -137,25 +139,37 @@ function Desk() {
   const allowed = u?.status === "APPROVED",
     admin = u?.role === "administrator",
     mgr = u?.role === "operations_manager";
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(query.trim()), 200);
+    return () => clearTimeout(timer);
+  }, [query]);
+  const casesPath = search ? "/cases" : "/cases?summary=true";
   const path: Record<Page, string> = {
     Integrations: "/integrations",
     Policies: "/policies",
     Learning: "/learning",
     Overview: "/overview",
     "Trade blotter":
-      "/trades?limit=50&offset=" + offset + "&q=" + encodeURIComponent(query),
+      "/trades?limit=50&offset=" + offset + "&q=" + encodeURIComponent(search),
     "Confirmation inbox": "/documents",
-    "Matching workbench": "/cases",
-    Approvals: "/cases",
+    "Matching workbench": casesPath,
+    Approvals: casesPath,
     Reports: "/overview",
     Users: "/users",
     Activity: "/audit",
   };
   const list = useQuery({
-    queryKey: ["data", page, path[page]],
+    queryKey: ["data", path[page]],
+    staleTime: 15_000,
+    placeholderData: (previous, old) => {
+      const before = String(old?.queryKey[1] || "").split("?")[0];
+      return before === path[page].split("?")[0] ? previous : undefined;
+    },
     queryFn: () => api(path[page]),
     enabled: allowed,
-    refetchInterval: page === "Confirmation inbox" ? 3000 : false,
+    refetchInterval: (q) => page === "Confirmation inbox"
+      ? (q.state.data?.some((row: Row) => row.state === "QUEUED") ? 3000 : 30000) : false,
     retry: false,
   });
   const items = list.data;
@@ -192,7 +206,18 @@ function Desk() {
     setMsg("");
     setErr("");
     setQuery("");
+    setSearch("");
     setOffset(0);
+  }
+  function detailQuery(row: Row) {
+    return {
+      queryKey: ["data", "case", row.id, row.updated_at],
+      queryFn: () => api("/cases/" + row.id + "?compact=true"),
+      staleTime: 15_000,
+    };
+  }
+  function preparePage(target: Page) {
+    void client.prefetchQuery({queryKey: ["data", path[target]], queryFn: () => api(path[target]), staleTime: 15_000});
   }
   async function pick(r: Row) {
     if (page === "Matching workbench" || page === "Approvals") {
@@ -200,7 +225,7 @@ function Desk() {
       setLoadingDetail(true);
       setErr("");
       try {
-        const detail = await api("/cases/" + r.id);
+        const detail = await client.fetchQuery(detailQuery(r));
         if (request === detailRequest.current) setItem(detail);
       } catch (error) {
         if (request === detailRequest.current) setErr(error instanceof Error ? error.message : "Could not load this case.");
@@ -243,8 +268,8 @@ function Desk() {
   }, []);
   const destination = u ? workspacePath(u) : null;
   useEffect(() => {
-    if (destination && destination !== pathname) router.replace(destination);
-  }, [destination, pathname, router]);
+    if (destination && destination !== pathname) window.history.replaceState(null, "", destination);
+  }, [destination, pathname]);
   if (me.isPending || (destination && destination !== pathname))
     return <WorkspaceSkeleton />;
   if (!u || !allowed)
@@ -307,6 +332,8 @@ function Desk() {
                 aria-label={p}
                 className={page === p ? "active" : ""}
                 key={p}
+                onMouseEnter={() => preparePage(p)}
+                onFocus={() => preparePage(p)}
                 onClick={() => go(p)}
               >
                 <Icon size={16} />
@@ -430,7 +457,7 @@ function Desk() {
                   key={item.id + "-" + item.revision + "-" + item.state}
                   c={item}
                   role={u.role}
-                  refresh={async () => setItem(await api("/cases/" + item.id))}
+                  refresh={async () => setItem(await api("/cases/" + item.id + "?compact=true"))}
                   act={act}
                 />
               )}
@@ -655,7 +682,7 @@ function Desk() {
                           ? arr
                           : matches.map((r) => ({
                               ...r,
-                              priority: r.result?.risk.priority,
+                              priority: r.priority ?? r.result?.risk.priority,
                               reference: r.terms?.reference ?? r.reference,
                             }))
                       }
@@ -692,6 +719,7 @@ function Desk() {
                                     "state",
                                   ]
                       }
+                      prepare={page === "Matching workbench" || page === "Approvals" ? r => { void client.prefetchQuery(detailQuery(r)); } : undefined}
                       open={
                         [
                           "Users",

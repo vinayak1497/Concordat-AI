@@ -30,9 +30,11 @@ export default function Account({
     [done, setDone] = useState(false),
     [slow, setSlow] = useState(false);
   const router = useRouter();
+  const [navigating, setNavigating] = useState(false);
   useEffect(() => {
     void warmApi();
-  }, []);
+    if (!registering) router.prefetch("/workspace");
+  }, [registering, router]);
   useEffect(() => {
     if (!isSubmitting) {
       setSlow(false);
@@ -44,11 +46,11 @@ export default function Account({
   async function submit(v: Values) {
     setError("");
     try {
-      z.email().parse(v.email);
+      z.email().parse(v.email.trim());
       if (registering) {
         if (v.confirm !== v.password) throw Error("Passwords must match.");
         const { error } = await auth().auth.signUp({
-          email: v.email,
+          email: v.email.trim(),
           password: v.password,
           options: {
             emailRedirectTo: location.origin + "/auth/callback",
@@ -65,12 +67,13 @@ export default function Account({
         setDone(true);
       } else {
         const { error } = await auth().auth.signInWithPassword({
-          email: v.email,
+          email: v.email.trim(),
           password: v.password,
         });
         if (error) throw error;
         // The workspace loads its own profile and routes administrators from
         // there, so the sign-in button never waits on a sleeping API.
+        setNavigating(true);
         router.replace("/workspace");
       }
     } catch (e) {
@@ -177,8 +180,8 @@ export default function Account({
                 {error}
               </p>
             )}
-            <button className="button blue" disabled={isSubmitting}>
-              {isSubmitting
+            <button className="button blue" disabled={isSubmitting || navigating}>
+              {isSubmitting || navigating
                 ? "Please wait…"
                 : registering
                   ? "Request access"
