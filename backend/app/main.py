@@ -100,7 +100,9 @@ def ready():
 
 
 @app.get(P + "/me")
-def me(user=Depends(profile)):
+def me(with_overview: bool = False, user=Depends(profile)):
+    if with_overview and user["status"] == "APPROVED" and user["role"] in ("analyst", "operations_manager", "administrator"):
+        return {**user, "overview": overview(user)}
     return user
 
 

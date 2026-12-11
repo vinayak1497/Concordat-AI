@@ -13,19 +13,24 @@ const timeoutMessage =
   "The workspace service is still starting. Please try again in a moment.";
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 async function getWithRetry(url: string, init: RequestInit) {
+  const deadline = Date.now() + REQUEST_TIMEOUT_MS;
   for (let attempt = 0; ; attempt++) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) throw Error(timeoutMessage);
+    let response: Response | undefined;
     try {
-      const res = await fetch(url, {
-        ...init,
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      });
-      if (!RETRYABLE_STATUSES.has(res.status)) return res;
+      response = await fetch(url, { ...init, signal: AbortSignal.timeout(remaining) });
+      if (!RETRYABLE_STATUSES.has(response.status)) return response;
     } catch (error) {
       if (error instanceof DOMException && error.name === "TimeoutError")
         throw Error(timeoutMessage);
     }
-    if (attempt >= RETRY_DELAYS_MS.length) throw Error(STARTING_MESSAGE);
-    await sleep(RETRY_DELAYS_MS[attempt]);
+    const delay = RETRY_DELAYS_MS[attempt];
+    if (delay === undefined || Date.now() + delay >= deadline) {
+      if (response) return response;
+      throw Error(STARTING_MESSAGE);
+    }
+    await sleep(delay);
   }
 }
 async function send(url: string, init: RequestInit) {

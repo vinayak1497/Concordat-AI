@@ -132,7 +132,11 @@ function Desk() {
   });
   const me = useQuery({
     queryKey: ["me"],
-    queryFn: () => api("/me"),
+    queryFn: async () => {
+      const profile = await api("/me?with_overview=true");
+      if (profile.overview) client.setQueryData(["data", "/overview"], profile.overview);
+      return profile;
+    },
     retry: false,
   });
   const u = me.data;
