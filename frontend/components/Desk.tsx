@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Brand from "./Brand";
+import { LoadingIndicator, WorkspaceSkeleton } from "./DeskLoading";
 import ThemeToggle from "./ui/sun-moon-theme-toggle";
 import { auth, api, roles } from "../lib/api";
 import Workbench, { Fields, label } from "./Workbench";
@@ -111,6 +112,8 @@ type Page = keyof typeof icons;
 function Desk() {
   const pathname = usePathname(), router = useRouter();
   const client = useQueryClient();
+  const detailRequest = useRef(0);
+  const [loadingDetail, setLoadingDetail] = useState(false);
   const [page, setPage] = useState<Page>("Overview"),
     [item, setItem] = useState<Row | null>(null),
     [busy, setBusy] = useState(false),
@@ -182,6 +185,8 @@ function Desk() {
     }
   }
   function go(p: Page) {
+    detailRequest.current++;
+    setLoadingDetail(false);
     setPage(p);
     setItem(null);
     setMsg("");
@@ -190,9 +195,19 @@ function Desk() {
     setOffset(0);
   }
   async function pick(r: Row) {
-    if (page === "Matching workbench" || page === "Approvals")
-      await act(async () => setItem(await api("/cases/" + r.id)), "");
-    else {
+    if (page === "Matching workbench" || page === "Approvals") {
+      const request = ++detailRequest.current;
+      setLoadingDetail(true);
+      setErr("");
+      try {
+        const detail = await api("/cases/" + r.id);
+        if (request === detailRequest.current) setItem(detail);
+      } catch (error) {
+        if (request === detailRequest.current) setErr(error instanceof Error ? error.message : "Could not load this case.");
+      } finally {
+        if (request === detailRequest.current) setLoadingDetail(false);
+      }
+    } else {
       setItem(r);
       setReason("");
       setRole(r.role || r.requested_role || "analyst");
@@ -231,7 +246,7 @@ function Desk() {
     if (destination && destination !== pathname) router.replace(destination);
   }, [destination, pathname, router]);
   if (me.isPending || (destination && destination !== pathname))
-    return <main className="account">Loading your workspace…</main>;
+    return <WorkspaceSkeleton />;
   if (!u || !allowed)
     return (
       <main className="account">
@@ -326,7 +341,7 @@ function Desk() {
         </header>
         <h1>{admin && page === "Overview" ? "Administrator dashboard" : page}</h1>
         <div aria-live="polite">
-          {busy && <p>Working…</p>}
+          {busy && <LoadingIndicator label="Working" inline />}
           {msg && <p className="success">{msg}</p>}
           {(err || list.error) && (
             <p className="notice" role="alert">
@@ -422,8 +437,8 @@ function Desk() {
             </>
           ) : (
             <>
-              {list.isPending ? (
-                <p>Loading records…</p>
+              {list.isPending || loadingDetail ? (
+                <LoadingIndicator label={loadingDetail ? "Loading case details" : "Loading " + page.toLowerCase()} />
               ) : page === "Policies" && items ? (
                 <PolicyPanel key={items.active.version} active={items.active} changes={items.changes} admin={admin} act={act}/>
               ) : page === "Integrations" ? (

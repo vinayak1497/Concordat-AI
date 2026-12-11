@@ -30,3 +30,42 @@ body:has(.account), body:has(.desk) {background:#f7f7f7}
 .workspace .datatable tbody tr:hover {background:#fafafa}
 .workspace .badge {border-radius:999px}
 @media(max-width:720px){.desk .sidebar{padding:12px}.workspace header{align-items:flex-start;gap:12px}.workspace .metrics>div{min-width:110px}}
+
+.desk-progress {
+  display: grid;
+  place-items: center;
+  min-height: clamp(12rem, 55vh, 40rem);
+}
+.desk-progress-ring {
+  display: inline-block;
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid var(--line);
+  border-top-color: var(--blue);
+  border-right-color: var(--blue);
+  border-radius: 50%;
+  animation: desk-spin .85s linear infinite;
+}
+.desk-progress-inline .desk-progress-ring { width: 1.15rem; height: 1.15rem; border-width: 2px; }
+.desk-skeleton i {
+  display: block;
+  border-radius: 6px;
+  background: var(--line);
+  animation: desk-pulse 1.6s ease-in-out infinite alternate;
+}
+.skeleton-brand { width: 8rem; height: 2rem; }
+.skeleton-nav { display: grid; gap: 1.65rem; margin: 3rem 0 0 .5rem; }
+.skeleton-nav i, .skeleton-crumb { height: 1rem; }
+.skeleton-crumb { width: 9rem; }
+.skeleton-title { width: 12rem; height: 2.25rem; margin: 2rem 0; }
+.skeleton-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; }
+.skeleton-cards i { height: 6.5rem; border-radius: 16px; }
+@keyframes desk-spin { to { transform: rotate(360deg); } }
+@keyframes desk-pulse { from { opacity: .45; } to { opacity: .85; } }
+@media (max-width: 720px) {
+  .skeleton-nav { display: flex; gap: .75rem; overflow: hidden; margin: 1.25rem 0 .5rem; }
+  .skeleton-cards { grid-template-columns: repeat(2,1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk-skeleton i, .desk-progress-ring { animation: none; }
+}
