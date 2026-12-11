@@ -11,7 +11,7 @@ flowchart LR
  API --> PG[(Supabase PostgreSQL)]
  API --> Objects[Private Storage]
  PG --> Q[PGMQ]
- Q --> Agents[Bounded on-demand processing]
+ Q --> Agents[Automatic queue processing]
  Agents --> OCR[PDF text / Azure / Tesseract]
  Agents --> ML[Logistic identification]
  ML --> Rules[Decimal validation]

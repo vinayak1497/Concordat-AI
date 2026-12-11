@@ -1,6 +1,6 @@
 # Architecture decisions
 
-1. Use a modular monolith and one on-demand worker. A transaction and PostgreSQL advisory lock serialize heavy processing. A failed transaction restores queue visibility. Bounded recoverable failures and archived messages preserve investigations.
+1. Use a modular monolith and one automatic queue worker per running API instance. A transaction and PostgreSQL advisory lock serialize heavy processing. A failed transaction restores queue visibility. Bounded recoverable failures and archived messages preserve investigations.
 2. Use private SQL schema and private Storage. The API owns all operational writes. Supabase Auth verifies access tokens remotely to support the project's actual signing configuration.
 3. Keep retrieval, record identification and exact financial comparison separate. A high score cannot change financial results.
 4. Export logistic coefficients as JSON. Render can score without loading a serialized Python object or sklearn into its inference path.
