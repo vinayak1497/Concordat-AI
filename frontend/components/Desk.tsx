@@ -263,13 +263,30 @@ function Desk() {
     }, "");
   }
   useEffect(() => {
-    auth()
-      .auth.getSession()
-      .then(({ data }) => {
-        if (!data.session) location.replace("/login");
-      })
-      .catch(() => {});
-  }, []);
+    let identity: string | undefined;
+    const {data} = auth().auth.onAuthStateChange((event, session) => {
+      if (!session && (event === "INITIAL_SESSION" || event === "SIGNED_OUT")) {
+        client.clear();
+        location.replace("/login");
+      } else if (session) {
+        if (identity && identity !== session.user.id) {
+          client.clear();
+          location.reload();
+        }
+        identity = session.user.id;
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, [client]);
+  async function logout() {
+    const {error} = await auth().auth.signOut({scope:"local"});
+    if (error) {
+      setErr("Sign-out failed. Check your connection and retry.");
+      return;
+    }
+    client.clear();
+    location.replace("/login");
+  }
   const destination = u ? workspacePath(u) : null;
   useEffect(() => {
     if (destination && destination !== pathname) window.history.replaceState(null, "", destination);
@@ -295,13 +312,11 @@ function Desk() {
           </button>
           <button
             className="textbtn"
-            onClick={async () => {
-              await auth().auth.signOut();
-              location.replace("/login");
-            }}
+            onClick={logout}
           >
             Return to login
           </button>
+          {err && <p role="alert">{err}</p>}
         </section>
       </main>
     );
@@ -351,10 +366,7 @@ function Desk() {
           {!collapsed && "Collapse"}
         </button>
         <button
-          onClick={async () => {
-            await auth().auth.signOut();
-            location.replace("/login");
-          }}
+          onClick={logout}
         >
           <LogOut size={16} />
           {!collapsed && "Log out"}

@@ -51,7 +51,7 @@ export function auth() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
     key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) throw Error("Workspace authentication is not configured.");
-  return createBrowserClient(url, key);
+  return createBrowserClient(url, key, { auth: { detectSessionInUrl: false } });
 }
 export async function warmApi() {
   // Start waking the API before the user submits, so the cold start overlaps

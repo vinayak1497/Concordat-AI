@@ -21,3 +21,14 @@ test("mobile registration and protected redirect", async ({ page }) => {
   await expect(page).toHaveURL(/login/);
   await expect(page.getByLabel("Work email")).toBeVisible();
 });
+
+test("password recovery and invalid verification links have a way back", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("link", {name: "Forgot password?"}).click();
+  await expect(page.getByLabel("Work email")).toBeVisible();
+  await expect(page.getByRole("button", {name: "Send reset link"})).toBeVisible();
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await page.goto("/auth/callback#error=access_denied&error_code=otp_expired");
+  await expect(page.getByRole("alert")).toContainText("expired");
+  await expect(page.getByRole("link", {name: "Return to login"})).toBeVisible();
+});
