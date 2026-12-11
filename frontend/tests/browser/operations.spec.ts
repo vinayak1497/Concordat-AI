@@ -49,7 +49,14 @@ test("analyst and manager resolve a new confirmation through the deployed UI", a
     .click();
   await a.getByText("Original document and extraction evidence").click();
   await expect(a.getByText("Open original file")).toBeVisible();
+  await expect(a.locator(".source-text").first()).toContainText("Reference: HSBC-FX-8902");
   await a.getByText("Propose reviewed terms").click();
+  await a.getByLabel("Find the internal trade").fill("CITI-FX-1001");
+  await a
+    .getByRole("button", { name: /CITI-FX-1001/ })
+    .waitFor({ timeout: 30000 });
+  await a.getByRole("button", { name: /CITI-FX-1001/ }).click();
+  await expect(a.getByText("Selected internal trade", { exact: false })).toBeVisible();
   await a.getByLabel("Forward rate", { exact: true }).fill("85.20");
   await a.getByLabel("Sell amount", { exact: true }).fill("85200000");
   await a

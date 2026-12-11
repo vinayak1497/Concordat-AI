@@ -1,7 +1,7 @@
 "use client";
 import { TermsEditor } from "./TermsEditor";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 type Data = Record<string, any>;
 export function label(v: string) {
@@ -22,6 +22,66 @@ export function Fields({ data }: { data: Data }) {
     </dl>
   );
 }
+function SourcePreview({ data }: { data: Data }) {
+  if (data.kind === "pdf")
+    return <iframe className="source-frame" title="Source confirmation" src={data.url} />;
+  if (data.kind === "image")
+    return <img className="source-image" src={data.url} alt={data.name || "Source confirmation"} />;
+  if (data.kind === "table")
+    return (
+      <div className="source-document">
+        <div className="wrap source-table">
+          <table className="datatable">
+            <thead>
+              <tr>
+                {(data.columns || []).map((column: string, index: number) => (
+                  <th key={index}>{column || "—"}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {(data.rows || []).map((row: string[], rowIndex: number) => (
+                <tr key={rowIndex}>
+                  {row.map((value, columnIndex) => (
+                    <td key={columnIndex}>{value || "—"}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {data.truncated && (
+          <small>Showing the first {data.rows?.length ?? 0} rows of the source file.</small>
+        )}
+      </div>
+    );
+  if (data.kind === "email")
+    return (
+      <div className="source-document">
+        <dl className="source-headers">
+          {Object.entries(data.email || {}).map(([key, value]) => (
+            <div key={key} style={{ display: "contents" }}>
+              <dt>{key}</dt>
+              <dd>{String(value || "—")}</dd>
+            </div>
+          ))}
+        </dl>
+        {!!data.attachments?.length && (
+          <p>
+            <small>Attachments: {data.attachments.join(", ")}</small>
+          </p>
+        )}
+        <pre className="source-text">{data.text || "No plain-text body in this email."}</pre>
+      </div>
+    );
+  if (data.kind === "text")
+    return <pre className="source-text">{data.text || "The source file is empty."}</pre>;
+  return (
+    <p className="notice">
+      {data.note || "Inline preview is unavailable for this file. Open the original file."}
+    </p>
+  );
+}
 export default function Workbench({
   c,
   role,
@@ -33,23 +93,56 @@ export default function Workbench({
   refresh: () => Promise<void>;
   act: (fn: () => Promise<unknown>, message: string) => Promise<void>;
 }) {
+  const m = role === "operations_manager",
+    r = c.result,
+    proposal = c.approvals.find((a: Data) => a.decision === "PENDING");
   const [sourceOpen, setSourceOpen] = useState(false);
   const source = useQuery({
-    queryKey: ["source", c.id, c.revision],
-    queryFn: () => api("/cases/" + c.id + "/source"),
+    queryKey: ["preview", c.id, c.revision],
+    queryFn: () => api("/cases/" + c.id + "/preview"),
     enabled: sourceOpen,
     retry: false,
     gcTime: 0,
   });
   const [reason, setReason] = useState(""),
-    [trade, setTrade] = useState(c.trade_id || c.result.ranked[0]?.id || ""),
+    [trade, setTrade] = useState(c.trade_id || proposal?.trade_id || ""),
     [terms, setTerms] = useState<Record<string, string>>(c.terms),
     [alias, setAlias] = useState(false);
   const [assignment, setAssignment] = useState(""),
     [analysts, setAnalysts] = useState<Data[]>([]);
-  const m = role === "operations_manager",
-    r = c.result,
-    proposal = c.approvals.find((a: Data) => a.decision === "PENDING");
+  const [tradeSearch, setTradeSearch] = useState(c.terms.reference || "");
+  const [tradeSearchTerm, setTradeSearchTerm] = useState(
+    (c.terms.reference || "").trim(),
+  );
+  useEffect(() => {
+    const timer = setTimeout(() => setTradeSearchTerm(tradeSearch.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [tradeSearch]);
+  const tradeResults = useQuery({
+    queryKey: ["trade-search", tradeSearchTerm],
+    queryFn: () =>
+      api("/trades?limit=20&q=" + encodeURIComponent(tradeSearchTerm)),
+    enabled:
+      role === "analyst" &&
+      !proposal &&
+      c.state !== "RESOLVED" &&
+      tradeSearchTerm.length > 0,
+    retry: false,
+    staleTime: 10_000,
+  });
+  const comparison = useQuery({
+    queryKey: ["compare", c.id, trade, c.revision],
+    queryFn: () => api("/cases/" + c.id + "/compare?trade_id=" + trade),
+    enabled: Boolean(trade),
+    retry: false,
+  });
+  const rows = comparison.data?.rows ?? r.rows;
+  const issues = comparison.data?.issues ?? r.issues;
+  const selectedReference =
+    comparison.data?.trade?.reference ||
+    (tradeResults.data as Data[] | undefined)?.find((item) => item.id === trade)
+      ?.reference ||
+    trade;
   const submit = (name: string, body: Data, msg: string) =>
     act(async () => {
       await api("/cases/" + c.id + "/" + name, "POST", body);
@@ -94,7 +187,7 @@ export default function Workbench({
                 </tr>
               </thead>
               <tbody>
-                {r.rows.map((row: Data) => (
+                {rows.map((row: Data) => (
                   <tr key={row.field}>
                     <td>{label(row.field)}</td>
                     <td>{row.internal ?? "—"}</td>
@@ -105,7 +198,24 @@ export default function Workbench({
               </tbody>
             </table>
           </div>
-          {r.issues.map((i: string) => (
+          {!rows.length && !trade && (
+            <p>
+              <small>
+                {m
+                  ? "No internal trade is linked to this exception."
+                  : "Search for and select the internal trade below to compare it with the extracted external terms."}
+              </small>
+            </p>
+          )}
+          {comparison.data?.trade && (
+            <p>
+              <small>
+                Compared with {selectedReference} · Rule v
+                {comparison.data.rule_version}
+              </small>
+            </p>
+          )}
+          {issues.map((i: string) => (
             <p className="notice" key={i}>
               {i}
             </p>
@@ -145,22 +255,39 @@ export default function Workbench({
       <section className="panel">
         <details onToggle={e => setSourceOpen(e.currentTarget.open)}>
           <summary>Original document and extraction evidence</summary>
-          <div className="detailgrid">
-            <div>
-              {sourceOpen && (source.data ? <><a
-                className="textbtn"
-                href={source.data.url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Open original file
-              </a>
-              {c.document.name.toLowerCase().endsWith(".pdf") && (
-                <iframe title="Source confirmation" src={source.data.url} />
-              )}</> : source.isError ? <button onClick={() => source.refetch()}>Retry opening original</button> : <span role="status">Opening original file…</span>)}
-            </div>
+          {sourceOpen && (source.data ? (
+            <>
+              <div className="source-head">
+                <a
+                  className="textbtn"
+                  href={source.data.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open original file
+                </a>
+                <small>
+                  {source.data.name} · {source.data.media_type}
+                </small>
+              </div>
+              <SourcePreview data={source.data} />
+              {source.data.context && (
+                <section className="source-context">
+                  <h3>Covering email</h3>
+                  <SourcePreview data={source.data.context} />
+                </section>
+              )}
+            </>
+          ) : source.isError ? (
+            <button onClick={() => source.refetch()}>Retry opening original</button>
+          ) : (
+            <span role="status">Opening original file…</span>
+          ))}
+          <div className="detailgrid source-evidence">
             <div>
               <Fields data={c.document.original || {}} />
+            </div>
+            <div>
               {Object.entries(c.document.evidence || {}).map(([k, v]) => (
                 <p key={k}>
                   <small>
@@ -180,14 +307,26 @@ export default function Workbench({
           <p>{r.identification_method==="reviewed_reference" ? "Linked using a previously approved confirmation reference." : r.identification_method==="analyst_review" ? "Internal trade selected through independent review." : "Candidates ranked by the linkage model."}</p>
           {r.ranked.length ? (
             r.ranked.map((v: Data) => (
-              <p key={v.id}>
-                {v.reference} · {(v.score * 100).toFixed(2)}% similarity
-              </p>
+              <div className="rowbetween" key={v.id}>
+                <span>
+                  {v.reference} · {(v.score * 100).toFixed(2)}% similarity
+                </span>
+                {!m && !proposal && c.state !== "RESOLVED" && (
+                  <button
+                    type="button"
+                    className="textbtn"
+                    onClick={() => setTrade(v.id)}
+                  >
+                    Use candidate
+                  </button>
+                )}
+              </div>
             ))
           ) : (
             <p>
-              No candidates found. Synchronize the relevant internal trade and
-              provide its identifier in your proposal.
+              {m
+                ? "No candidates found. Review the source evidence and request an investigation if needed."
+                : "No candidates found. Search for the internal trade in the resolve panel, or synchronize it from the Trade blotter first."}
             </p>
           )}
         </details>
@@ -289,7 +428,7 @@ export default function Workbench({
                 <div className="toolbar">
                   <button className="button outline" onClick={()=>setReason(
                     ("Please verify confirmation "+(c.terms.reference||c.document.name)+". "+
-                    (r.rows.filter((row:Data)=>row.status!=="MATCHED").map((row:Data)=>label(row.field)+" is recorded as "+(row.internal??"missing")+" internally and "+(row.external??"missing")+" externally.").join(" ")||
+                    (rows.filter((row:Data)=>row.status!=="MATCHED").map((row:Data)=>label(row.field)+" is recorded as "+(row.internal??"missing")+" internally and "+(row.external??"missing")+" externally.").join(" ")||
                     "Please confirm the execution reference and settlement terms.")+" Please provide a corrected confirmation or supporting evidence.").slice(0,2000)
                   )}>Draft clarification</button>
                   <button
@@ -360,20 +499,130 @@ export default function Workbench({
                     <summary>Propose reviewed terms</summary>
                     <div className="stack">
                       <label>
-                        Internal trade identifier
+                        Find the internal trade
                         <input
-                          list="candidates"
-                          value={trade}
-                          onChange={(e) => setTrade(e.target.value)}
+                          value={tradeSearch}
+                          onChange={(e) => setTradeSearch(e.target.value)}
+                          placeholder="Reference, counterparty or instrument"
                         />
-                        <datalist id="candidates">
-                          {r.ranked.map((v: Data) => (
-                            <option key={v.id} value={v.id}>
-                              {v.reference}
-                            </option>
-                          ))}
-                        </datalist>
                       </label>
+                      <p>
+                        <small>
+                          Search across the desk&rsquo;s synchronized trades and
+                          select the booking that corresponds to this confirmation.
+                        </small>
+                      </p>
+                      {tradeResults.isFetching && (
+                        <span role="status">Searching internal trades…</span>
+                      )}
+                      {tradeResults.isError && (
+                        <p className="notice" role="alert">
+                          Internal trades could not be searched. Check your
+                          connection and retry.
+                        </p>
+                      )}
+                      {!!tradeResults.data?.length && (
+                        <div className="trade-results">
+                          {(tradeResults.data as Data[]).map((result) => (
+                            <button
+                              type="button"
+                              key={result.id}
+                              className={
+                                "trade-result" +
+                                (result.id === trade ? " selected" : "")
+                              }
+                              onClick={() => setTrade(result.id)}
+                            >
+                              <span>
+                                <strong>{result.reference}</strong>
+                                <small>
+                                  {result.instrument} · {result.counterparty}
+                                </small>
+                              </span>
+                              <small>{result.trade_date}</small>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {tradeSearchTerm &&
+                        !tradeResults.isFetching &&
+                        !tradeResults.data?.length && (
+                          <p>
+                            <small>
+                              No internal trades match that search. Synchronize
+                              the trade source or add the booking in the Trade
+                              blotter first.
+                            </small>
+                          </p>
+                        )}
+                      {trade && (
+                        <div className="selected-trade">
+                          <span>
+                            Selected internal trade{" "}
+                            <strong>{selectedReference}</strong>
+                          </span>
+                          <button
+                            type="button"
+                            className="textbtn"
+                            onClick={() => setTrade("")}
+                          >
+                            Clear
+                          </button>
+                        </div>
+                      )}
+                      {trade && comparison.isPending && (
+                        <span role="status">Comparing selected trade…</span>
+                      )}
+                      {trade && comparison.isError && (
+                        <p className="notice" role="alert">
+                          The selected trade could not be compared. Choose
+                          another trade and retry.
+                        </p>
+                      )}
+                      {!!comparison.data && (
+                        <div className="compare-panel">
+                          <div className="rowbetween">
+                            <strong>Comparison</strong>
+                            <span
+                              className={
+                                "badge " +
+                                (comparison.data.outcome === "MATCHED"
+                                  ? "green"
+                                  : "red")
+                              }
+                            >
+                              {label(comparison.data.outcome)}
+                            </span>
+                          </div>
+                          <div className="wrap">
+                            <table className="datatable">
+                              <thead>
+                                <tr>
+                                  <th>Field</th>
+                                  <th>Internal</th>
+                                  <th>External</th>
+                                  <th>Result</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {(comparison.data.rows as Data[]).map((row) => (
+                                  <tr key={row.field}>
+                                    <td>{label(row.field)}</td>
+                                    <td>{row.internal ?? "—"}</td>
+                                    <td>{row.external ?? "—"}</td>
+                                    <td>{label(row.status)}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                          {(comparison.data.issues as string[]).map((issue) => (
+                            <p className="notice" key={issue}>
+                              {issue}
+                            </p>
+                          ))}
+                        </div>
+                      )}
                       <TermsEditor value={terms} onChange={setTerms} />
                       <button
                         className="button blue"

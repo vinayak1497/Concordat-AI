@@ -12,7 +12,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy.exc import SQLAlchemyError
 from . import db, services, workflow
 from .extract import validate_file, extract, tabular
-from .finance import normalize, validate_terms, SCHEMAS
+from .finance import normalize, validate_terms, SCHEMAS, compare
+from .preview import preview
 from .oms import snapshot
 from .security import profile, analyst, manager, admin, desk, approved
 from .settings import settings
@@ -382,6 +383,60 @@ def source(id: UUID,user=Depends(desk)):
     if not doc:
         raise HTTPException(404,"Case unavailable")
     return {"url":services.signed(settings().storage_external_bucket,doc["path"])}
+
+
+@app.get(P + "/cases/{id}/preview")
+def case_preview(id: UUID,user=Depends(desk)):
+    with db.engine().connect() as c:
+        doc = db.one(c,"""select d.id,d.path,d.name from concordat.cases a join concordat.documents d on d.id=a.document_id
+            where a.id=:id and a.org=:org and (a.assignee=:uid or :mgr)""",
+            id=id,org=user["org"],uid=user["id"],mgr=user["role"]=="operations_manager")
+        parent = db.one(c,"""select p.path,p.name from concordat.document_links l
+            join concordat.documents p on p.id=l.parent_id
+            where l.child_id=:id and p.org=:org order by p.created_at desc limit 1""",
+            id=doc["id"],org=user["org"]) if doc else None
+    if not doc:
+        raise HTTPException(404,"Case unavailable")
+    extension = Path(doc["name"]).suffix.lower()
+    data = b"" if extension in (".pdf",".png",".jpg",".jpeg") else services.read(
+        settings().storage_external_bucket,doc["path"]
+    )
+    try:
+        result = preview(doc["name"],data)
+    except Exception:
+        result = {"name":doc["name"],"kind":"binary","note":"Preview unavailable. Open the original file."}
+    result["url"] = services.signed(settings().storage_external_bucket,doc["path"])
+    if parent and Path(parent["name"]).suffix.lower() in (".eml",".msg"):
+        try:
+            context = preview(parent["name"],services.read(settings().storage_external_bucket,parent["path"]))
+            if context.get("kind") == "email":
+                result["context"] = context
+        except Exception:
+            pass
+    return result
+
+
+@app.get(P + "/cases/{id}/compare")
+def case_compare(id: UUID,trade_id: UUID,user=Depends(desk)):
+    with db.engine().begin() as c:
+        case = scope(c,user,id)
+        trade = db.one(c,"select id,reference,terms from concordat.trades where org=:org and id=:tid",
+            org=user["org"],tid=trade_id)
+        if not trade:
+            raise ValueError("Unknown internal trade")
+        active = policy.active(c,user["org"])
+        rows = compare(trade["terms"],case["terms"],active["policy"]["fx_rate_tolerance"],active["version"])
+        issues = validate_terms(case["terms"])
+        outcome = "EXTRACTION_REVIEW" if issues else "MATCHED" if all(
+            row["status"]=="MATCHED" for row in rows
+        ) else "UNMATCHED"
+        return {
+            "trade":{"id":trade["id"],"reference":trade["reference"],"terms":trade["terms"]},
+            "rows":rows,
+            "issues":issues,
+            "outcome":outcome,
+            "rule_version":active["version"],
+        }
 
 
 class Proposal(BaseModel):
