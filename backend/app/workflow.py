@@ -10,6 +10,7 @@ from . import policy
 
 
 class State(TypedDict, total=False):
+    weights: dict
     rules: dict
     terms: dict
     candidates: list
@@ -25,7 +26,7 @@ class State(TypedDict, total=False):
 
 def match(s):
     rules=s.get("rules") or policy.default()
-    ranked = rank(s["terms"], s["candidates"])
+    ranked = rank(s["terms"], s["candidates"], s.get("weights"))
     status = identify(
         ranked, rules["policy"]["min_score"], rules["policy"]["min_margin"]
     )
@@ -71,6 +72,23 @@ def graph():
     return g.compile()
 
 
+def candidates_for(c,org,terms):
+    params = dict(
+        org=org,
+        ref=terms.get("reference", ""),
+        date=terms.get("trade_date"),
+        party=terms.get("counterparty", ""),
+        instrument=terms.get("instrument", ""),
+    )
+    return db.rows(
+        c,
+        """select id,terms from concordat.trades where org=:org and
+        (reference=:ref or trade_date=cast(:date as date) or (counterparty=:party and instrument=:instrument))
+        order by (reference=:ref) desc,(trade_date=cast(:date as date)) desc nulls last,(counterparty=:party) desc, reference limit 64""",
+        **params,
+    )
+
+
 def assess(c, org, terms, forced=None):
     reviewed=None
     if not forced and all(terms.get(k) for k in ("reference","counterparty","instrument","trade_date")):
@@ -82,20 +100,7 @@ def assess(c, org, terms, forced=None):
         if len(hits)==1:
             reviewed=hits[0]["trade_id"]
             forced=reviewed
-    params = dict(
-        org=org,
-        ref=terms.get("reference", ""),
-        date=terms.get("trade_date"),
-        party=terms.get("counterparty", ""),
-        instrument=terms.get("instrument", ""),
-    )
-    candidates = db.rows(
-        c,
-        """select id,terms from concordat.trades where org=:org and
-        (reference=:ref or trade_date=cast(:date as date) or (counterparty=:party and instrument=:instrument))
-        order by (reference=:ref) desc,(trade_date=cast(:date as date)) desc nulls last,(counterparty=:party) desc, reference limit 64""",
-        **params,
-    )
+    candidates = candidates_for(c,org,terms)
     if forced:
         row = db.one(
             c,
@@ -107,14 +112,15 @@ def assess(c, org, terms, forced=None):
             raise ValueError("Unknown internal trade")
         if all(r["id"] != row["id"] for r in candidates):
             candidates.append(row)
+    stored = db.one(c,"select weights from concordat.desk_models where org=:org",org=org) or {}
     result = graph().invoke(
-        dict(terms=terms, candidates=candidates, forced=str(forced) if forced else "",rules=policy.active(c,org)),
+        dict(**stored, terms=terms, candidates=candidates, forced=str(forced) if forced else "",rules=policy.active(c,org)),
         {"recursion_limit": 8},
     )
     return (
         result["outcome"],
         result["selected"].get("id"),
-        {**{k: result[k] for k in ("ranked", "rows", "issues", "risk", "advice","rules")},"identification_method":"reviewed_reference" if reviewed else "analyst_review" if forced else "model"},
+        {**{k: result[k] for k in ("ranked", "rows", "issues", "risk", "advice","rules")},"model_version":stored.get("weights",{}).get("version","synthetic-lr-1"),"identification_method":"reviewed_reference" if reviewed else "analyst_review" if forced else "model"},
     )
 
 

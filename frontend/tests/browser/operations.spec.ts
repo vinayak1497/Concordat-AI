@@ -37,13 +37,7 @@ test("analyst and manager resolve a new confirmation through the deployed UI", a
   await a
     .locator('input[type="file"]')
     .setInputFiles("../sample-data/forward-confirmation.txt");
-  await expect(a.getByText("QUEUED", { exact: true })).toBeVisible({
-    timeout: 25000,
-  });
-  await a.getByRole("button", { name: "Process next document" }).click();
-  await expect(
-    a.getByText("Document processed.", { exact: false }),
-  ).toBeVisible({ timeout: 65000 });
+  await expect(a.getByRole("row").filter({hasText:"forward-confirmation.txt"})).toContainText(/processed/i, {timeout:90000});
   await a
     .getByRole("button", { name: "Matching workbench", exact: true })
     .first()

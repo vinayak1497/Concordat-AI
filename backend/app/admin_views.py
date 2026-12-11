@@ -32,7 +32,7 @@ def register(app, p):
                 else "Review bucket configuration",
             ),
             dict(
-                service="On-demand processing",
+                service="Automatic document processing",
                 status=f"{health['queued']} queued; {health['review']} for review",
             ),
             dict(
@@ -58,13 +58,15 @@ def register(app, p):
     @app.get(p + "/learning")
     def learning(user=Depends(admin)):
         with db.engine().begin() as c:
+            learned = db.one(c,"select weights,report from concordat.desk_models where org=:org",org=user["org"]) or {}
             aliases = db.rows(
                 c,
                 "select alias,canonical,active,approval from concordat.aliases where org=:org order by alias",
                 org=user["org"],
             )
         return {
-            "model": model()["version"],
+            "model": learned.get("weights",model())["version"],
+            "evaluation": learned.get("report",{}),
             "aliases": aliases,
             "instruments": list(SCHEMAS),
         }

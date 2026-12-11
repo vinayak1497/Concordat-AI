@@ -1,4 +1,6 @@
-import io, json
+import io, json, logging, threading
+from contextlib import asynccontextmanager
+from . import retraining
 from pathlib import Path
 from typing import Literal
 from uuid import UUID
@@ -20,7 +22,42 @@ from . import admin_views, intake
 from . import policy
 from starlette.concurrency import run_in_threadpool
 
-app = FastAPI(title="Concordat AI", version="1.0")
+wake_worker = threading.Event()
+
+
+def process_backlog(stop):
+    while not stop.is_set():
+        try:
+            with db.engine().connect() as c:
+                desks = db.rows(c, """select distinct on (org) org,owner_id as id from concordat.documents
+                    where state='QUEUED' order by org,created_at""")
+            progress = False
+            for desk_user in desks:
+                if stop.is_set():
+                    return
+                result = drain(dict(desk_user, id=None, role="automation"))
+                progress |= result["state"] == "PROCESSED"
+            if progress:
+                continue
+        except Exception:
+            logging.getLogger(__name__).exception("Queue worker could not complete sweep")
+        wake_worker.wait(20)
+        wake_worker.clear()
+
+
+@asynccontextmanager
+async def lifespan(app):
+    stop = threading.Event()
+    worker = threading.Thread(target=process_backlog,args=(stop,),daemon=True)
+    worker.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        wake_worker.set()
+
+
+app = FastAPI(lifespan=lifespan,title="Concordat AI", version="1.0")
 app.add_middleware(RequestLimits, max_bytes=settings().max_upload_mb * 1024**2 + 65536)
 app.add_middleware(
     CORSMiddleware,
@@ -207,7 +244,9 @@ def queue(user):
 @app.post(P + "/documents")
 async def upload(file: UploadFile, user=Depends(analyst)):
     name, ext, data = await read_upload(file)
-    return await run_in_threadpool(intake.ingest, user, name, data, queue(user))
+    result = await run_in_threadpool(intake.ingest, user, name, data, queue(user))
+    wake_worker.set()
+    return result
 
 
 @app.get(P + "/documents")
@@ -454,6 +493,8 @@ def decide(id: UUID, body: Decision, user=Depends(manager)):
             s=state,
             id=id,
         )
+        if state == "RESOLVED":
+            retraining.refresh(c,user["org"],policy.active(c,user["org"])["policy"])
         db.event(c, user, "approval.completed", id, **body.model_dump(), state=state)
     return {"state": state}
 

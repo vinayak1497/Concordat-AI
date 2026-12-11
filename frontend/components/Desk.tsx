@@ -152,6 +152,7 @@ function Desk() {
     queryKey: ["data", page, path[page]],
     queryFn: () => api(path[page]),
     enabled: allowed,
+    refetchInterval: page === "Confirmation inbox" ? 3000 : false,
     retry: false,
   });
   const items = list.data;
@@ -433,6 +434,15 @@ function Desk() {
                 <section className="panel stack">
                   <h2>Active model</h2>
                   <p>{items?.model}</p>
+                  {items?.evaluation?.status && <>
+                    <h2>Approved history evaluation</h2>
+                    <p>{items.evaluation.approved_trades} distinct approved trades. {items.evaluation.status}.</p>
+                    {items.evaluation.held_out_trades > 0 && <p>
+                      On {items.evaluation.held_out_trades} held-out trades, the retrained model identified {items.evaluation.matching_correct} correctly and {items.evaluation.matching_wrong} incorrectly.
+                      The baseline identified {items.evaluation.baseline_correct} correctly.
+                      Extracted values agreed with reviewed terms on {items.evaluation.fields_agreeing} of {items.evaluation.reviewed_fields} fields.
+                    </p>}
+                  </>}
                   <h2>Approved counterparty mappings</h2>
                   <Table
                     data={items?.aliases || []}
@@ -612,18 +622,7 @@ function Desk() {
                         </button>
                       </details>
                       <div className="toolbar">
-                        <button
-                          className="button blue"
-                          onClick={() =>
-                            act(async () => {
-                              const r = await api("/queue/drain", "POST");
-                              if (r.state !== "PROCESSED")
-                                throw Error("Queue status: " + label(r.state));
-                            }, "Document processed. Open the matching workbench to review.")
-                          }
-                        >
-                          Process next document
-                        </button>
+                        <span>Uploaded documents are processed automatically.</span>
                         <a
                           className="textbtn"
                           href="/samples/forward-confirmation.pdf"

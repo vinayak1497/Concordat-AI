@@ -62,8 +62,8 @@ def model():
     return json.loads((Path(__file__).parent / "model.json").read_text())
 
 
-def rank(trade, candidates):
-    m = model()
+def rank(trade, candidates, weights=None):
+    m = weights or model()
     ranked = []
     for c in candidates:
         row = features(trade, c["terms"])

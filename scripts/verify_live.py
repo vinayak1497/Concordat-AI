@@ -1,5 +1,6 @@
 """Exercise the deployed API in a new synthetic QA desk. Test passwords stay in memory."""
 
+import time
 import argparse, json, secrets, uuid, os, subprocess, shutil
 from pathlib import Path
 import httpx
@@ -104,9 +105,18 @@ def run(base, browser=False):
             files={"file": ("synthetic.pdf", pdf, "application/pdf")},
         )
 
+    def wait_case(name):
+        deadline = time.monotonic() + 120
+        while time.monotonic() < deadline:
+            cases = req(a, "/cases")
+            found = next((item for item in cases if item["name"] == name), None)
+            if found:
+                return found
+            time.sleep(2)
+        raise AssertionError(f"Automatic processing timed out for {name}")
+
     assert upload()["state"] == "QUEUED" and upload()["state"] == "DUPLICATE"
-    assert req(a, "/queue/drain", "POST")["state"] == "PROCESSED"
-    case = req(a, "/cases")[0]
+    case = wait_case("synthetic.pdf")
     id = str(case["id"])
     path = "/cases/" + id
     assert (
@@ -185,16 +195,34 @@ def run(base, browser=False):
     browser_status = 0
     unknown=dict(FLAGSHIP, reference="QA-UNIDENTIFIED", counterparty="QA UNRELATED DESK",trade_date="2031-04-01",settlement_date="2031-04-03")
     req(a,"/documents","POST",files={"file":("unidentified.json",json.dumps(unknown).encode(),"application/json")})
-    assert req(a,"/queue/drain","POST")["state"]=="PROCESSED"
-    missing=next(item for item in req(a,"/cases") if item["terms"].get("reference")=="QA-UNIDENTIFIED")
+    missing=wait_case("unidentified.json")
     assert missing["outcome"]=="UNRECOGNIZED_TRADE" and missing["result"]["risk"]["disputed_amount"] is None
     print("Unidentified confirmation retained unknown exposure.",flush=True)
     req(a, "/documents", "POST", files={"file": ("reviewed-reference.json", json.dumps(EXTERNAL).encode(), "application/json")})
-    assert req(a, "/queue/drain", "POST")["state"] == "PROCESSED"
-    replay = next(item for item in req(a, "/cases") if item["name"] == "reviewed-reference.json")
+    replay=wait_case("reviewed-reference.json")
     assert replay["result"]["identification_method"] == "reviewed_reference"
     assert replay["outcome"] == "UNMATCHED"
     print("Approved historical identity reused; new disputed economics still detected.", flush=True)
+    # Independent executions with known source text and independent maker/checker decisions.
+    for i in range(6):
+        booking = dict(FLAGSHIP, reference=f"HELD-{i}", counterparty=f"QA BANK {i}",trade_date=f"2032-02-{10+i}",settlement_date=f"2032-03-{10+i}")
+        req(a, "/trades", "POST", json=booking)
+        source = dict(booking, settlement_instruction="SSI-AWAITING-VALIDATION")
+        name = f"approved-{i}.txt"
+        body = "\n".join(f"{k}: {v}" for k,v in source.items()).encode()
+        req(a, "/documents", "POST", files={"file":(name,body,"text/plain")})
+        reviewed = wait_case(name)
+        if i >= 4:
+            hits = sum(reviewed["terms"].get(k)==v for k,v in source.items())
+            assert hits == len(source)
+            print(f"Held-out synthetic source extraction: {hits}/{len(source)} exact fields.",flush=True)
+        path = "/cases/"+str(reviewed["id"])
+        req(a,path+"/propose","POST",json={"terms":booking,"trade_id":reviewed["trade_id"],"reason":"Checked source settlement instructions."})
+        req(m,path+"/decision","POST",json={"decision":"APPROVED","reason":"Independently verified booking."})
+    learning = req(admin,"/learning")
+    report = learning["evaluation"]
+    assert report["training_trades"] + report["held_out_trades"] == 7
+    print("Historical model evaluation:",learning["model"],report,flush=True)
     if browser:
         browser_status = subprocess.run(
             [
