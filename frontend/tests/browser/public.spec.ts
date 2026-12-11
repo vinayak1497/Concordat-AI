@@ -29,6 +29,6 @@ test("password recovery and invalid verification links have a way back", async (
   await expect(page.getByRole("button", {name: "Send reset link"})).toBeVisible();
   await expect(page.locator('input[type="password"]')).toHaveCount(0);
   await page.goto("/auth/callback#error=access_denied&error_code=otp_expired");
-  await expect(page.getByRole("alert")).toContainText("expired");
+  await expect(page.locator('p[role="alert"].notice')).toContainText("expired");
   await expect(page.getByRole("link", {name: "Return to login"})).toBeVisible();
 });
