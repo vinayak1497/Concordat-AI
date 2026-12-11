@@ -1,0 +1,16 @@
+{
+  "reference": "DLM-EQ-00941",
+  "instrument": "Cash Equities",
+  "counterparty": "DALEMOOR SECURITIES",
+  "trade_date": "2027-03-02",
+  "settlement_date": "2027-03-03",
+  "settlement_instruction": "DTC-DEMO-441",
+  "side": "BUY",
+  "security_id": "SYN-DLM-C",
+  "quantity": "940",
+  "price": "17.45",
+  "currency": "USD",
+  "event_type": "execution.confirmed",
+  "event_time": "2026-12-10T15:28:44Z",
+  "source": "DALEMOOR_BACK_OFFICE"
+}

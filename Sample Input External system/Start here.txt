@@ -1,0 +1,16 @@
+CONCORDAT | EXTERNAL CONFIRMATION TEST PACK
+All parties, identifiers and settlement instructions are synthetic. The trade perspective is the receiving desk's.
+1. In a clean test desk, import Internal setup/Executed trades.csv through the Trade blotter. It holds seven executed trades.
+2. Upload individual files from External confirmations through the Confirmation inbox. Processing is automatic.
+3. Inspect the matching workbench and source evidence.
+
+01 Selectable-text forward confirmation: terms agree.
+02 Image-only scanned equity contract note: exercises OCR. Terms agree if read correctly.
+03 CSV allocation: forward rate is 85.30 versus 85.25 booked. Sell amount differs by INR 20,000.
+04 Native email: FX spot, terms agree.
+05 XML advice: instruction ends in 09 versus 04 booked. The other economics agree.
+06 SWIFT MT300-style training subset: perspective reversal, terms agree. For local ingestion only.
+07 JSON execution: no matching Dalemoor booking was supplied. Inspect any suggested candidates.
+08 Plain-text dealer recap: terms agree.
+09 MIME email with PDF attachment: same evidence as file 01. Use either, or upload both to test deduplication.
+Actual candidate selection depends on the desk's existing trades and policy. These files contain no payment instructions for real settlement.

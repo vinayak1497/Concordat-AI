@@ -1,0 +1,2 @@
+instrument,counterparty,trade_date,settlement_date,settlement_instruction,buy_currency,sell_currency,buy_amount,sell_amount,forward_rate,reference
+FX Forward,FENVALE SECURITIES,2026-12-10,2027-01-12,SSI-USD-INR-04,USD,INR,400000,34120000,85.30,FV-FX-24618

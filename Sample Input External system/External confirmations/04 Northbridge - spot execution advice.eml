@@ -1,0 +1,28 @@
+From: FX Confirmations <confirmations@northbridge.example>
+To: Operations <middleoffice@concordat.example>
+Date: Thu, 10 Dec 2026 16:42:00 +0000
+Subject: Spot execution advice | NBR-SP-88402
+Message-ID: <88402.fx@northbridge.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+Dear Operations,
+
+Our spot desk confirms the following booking from your perspective.
+
+Instrument: FX Spot
+Counterparty: NORTHBRIDGE MARKETS
+Trade Date: 2026-12-10
+Settlement Date: 2026-12-14
+Settlement Instruction: SSI-USD-INR-04
+Buy Currency: USD
+Sell Currency: INR
+Buy Amount: 800000
+Sell Amount: 68200000
+Reference: NBR-SP-88402
+Spot Rate: 85.25
+
+Regards,
+FX Operations | Northbridge Markets
+Synthetic training correspondence.

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TradeConfirmation source="OspreyMiddleOffice" version="1.0">
+  <instrument>FX Forward</instrument>
+  <CtrPtyNm>OSPREY MARKETS</CtrPtyNm>
+  <TradDt>2026-12-10</TradDt>
+  <SttlmDt>2027-01-12</SttlmDt>
+  <settlement_instruction>SSI-USD-INR-09</settlement_instruction>
+  <BuyAmt Ccy="USD">150000</BuyAmt>
+  <SellAmt Ccy="INR">12787500</SellAmt>
+  <XchgRate>85.25</XchgRate>
+  <TradId>OSM-FWD-70214</TradId>
+</TradeConfirmation>

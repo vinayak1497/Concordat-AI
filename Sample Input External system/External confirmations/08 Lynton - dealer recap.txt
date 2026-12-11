@@ -1,0 +1,18 @@
+LYNTON TREASURY | LONDON FX DESK
+DEAL RECAP   /   10 DEC 2026   /   FINAL
+
+As agreed by our dealers, please verify the following terms.
+
+Instrument: FX Forward
+Counterparty: LYNTON TREASURY
+Trade Date: 2026-12-10
+Settlement Date: 2027-01-12
+Settlement Instruction: SSI-USD-INR-04
+Buy Currency: USD
+Sell Currency: INR
+Buy Amount: 75000
+Sell Amount: 6393750
+Forward Rate: 85.25
+Reference: LYN-FWD-11978
+
+Operations copy | Synthetic training data
