@@ -20,6 +20,16 @@ export default function Callback() {
       setError("This email link has expired or was already used.");
     } else if (fields.has("token_hash") && (type === "signup" || type === "recovery")) {
       setAction(type);
+    } else if (fields.has("access_token") && fields.has("refresh_token")) {
+      const access = fields.get("access_token")!;
+      const refresh = fields.get("refresh_token")!;
+      auth().auth.setSession({access_token:access,refresh_token:refresh}).then(({error}) => {
+        if (!active) return;
+        if (error) {setError("This session link is invalid or has expired."); return;}
+        window.history.replaceState(null,"",location.pathname);
+        if (type === "recovery") setResetting(true);
+        else location.replace("/workspace");
+      }).catch(() => {if (active) setError("Could not verify the session link.");});
     } else if (url.searchParams.has("code")) {
       // Let this handler own the exchange for legacy PKCE emails.
       legacyExchange(url.searchParams.get("code")!).then(ok => {
