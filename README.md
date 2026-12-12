@@ -25,7 +25,7 @@ For the Nixa demo with NB-ADM-001 and NB-ADM-002, use a fresh local tenant and s
 .venv/Scripts/python -m scripts.bootstrap commission NB-ADM-001 NB-ADM-002
 ```
 
-Local Mailpit captures invitations. Keep simulated administrators on loopback with separate browser profiles and separate authenticators. One operator controlling both accounts cannot satisfy production separation of duties. Hosted commissioning requires independent custodians, verified HR identities and a verified restore. Keep the demo roster out of deployments and Git.
+Local Mailpit captures invitations. An unclaimed demo seat expires after 30 minutes. With the local environment loaded, use `.venv/Scripts/python -m scripts.bootstrap renew-expired NB-ADM-001` for the affected ID. The running API worker delivers a replacement to the same local inbox. This cannot reset an activated account. Keep simulated administrators on loopback with separate browser profiles and separate authenticators. One operator controlling both accounts cannot satisfy production separation of duties. Hosted commissioning requires independent custodians, verified HR identities and a verified restore. Keep the demo roster out of deployments and Git.
 
 In another window, prepare the public configuration and start Next.js.
 
