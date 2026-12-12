@@ -1,248 +1,182 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { z } from "zod";
 import Brand from "./Brand";
 import ThemeToggle from "./ui/sun-moon-theme-toggle";
-import { auth, roles, warmApi } from "../lib/api";
-type Values = {
-  email: string;
-  password: string;
-  confirm: string;
-  full_name: string;
-  employee_id: string;
-  department: string;
-  requested_role: string;
-};
+import { api, auth, publicAuth, warmApi } from "../lib/api";
+
 export default function Account({
-  registering = false,
   recovering = false,
 }: {
-  registering?: boolean;
   recovering?: boolean;
 }) {
-  const {
-    register,
-    handleSubmit,
-    formState: { isSubmitting },
-  } = useForm<Values>();
-  const [error, setError] = useState(""),
-    [done, setDone] = useState(false),
-    [slow, setSlow] = useState(false);
-  const [canResend, setCanResend] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [cooldown, setCooldown] = useState(0);
-  useEffect(() => {
-    if (!cooldown) return;
-    const timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [cooldown]);
-  const [signupEmail, setSignupEmail] = useState("");
-  async function resend() {
-    setSending(true);
-    setError("");
-    try {
-      const {error} = await auth().auth.resend({type:"signup",email:signupEmail,options:{emailRedirectTo:location.origin+"/auth/callback"}});
-      if (error) throw error;
-      setCooldown(60);
-    } catch (e) {setError(e instanceof Error ? e.message : "Could not resend verification email.");}
-    finally {setSending(false);}
-  }
-  const router = useRouter();
-  const [navigating, setNavigating] = useState(false);
+  const [employee, setEmployee] = useState(""),
+    [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [sent, setSent] = useState(false);
+  const [factor, setFactor] = useState(""),
+    [qr, setQr] = useState(""),
+    [code, setCode] = useState("");
   useEffect(() => {
     void warmApi();
-    if (!registering) router.prefetch("/workspace");
-  }, [registering, router]);
-  useEffect(() => {
-    if (!isSubmitting) {
-      setSlow(false);
-      return;
-    }
-    const timer = setTimeout(() => setSlow(true), 4000);
-    return () => clearTimeout(timer);
-  }, [isSubmitting]);
-  async function submit(v: Values) {
+  }, []);
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
     setError("");
-    setCanResend(false);
-    setCooldown(0);
     try {
-      if (!z.email().safeParse(v.email.trim()).success) throw Error("Enter a valid email address.");
+      const client = auth().auth;
       if (recovering) {
-        const {error} = await auth().auth.resetPasswordForEmail(v.email.trim(), {redirectTo:location.origin+"/auth/callback"});
-        if (error) throw error;
-        setDone(true);
-        return;
-      }
-      if (registering) {
-        if (v.confirm !== v.password) throw Error("Passwords must match.");
-        const { error } = await auth().auth.signUp({
-          email: v.email.trim(),
-          password: v.password,
-          options: {
-            emailRedirectTo: location.origin + "/auth/callback",
-            data: {
-              application: "concordat",
-              full_name: v.full_name,
-              employee_id: v.employee_id,
-              department: v.department,
-              requested_role: v.requested_role,
-            },
-          },
+        await publicAuth("recover", { employee_id: employee });
+        setSent(true);
+      } else if (factor) {
+        const result = await client.mfa.challengeAndVerify({
+          factorId: factor,
+          code,
         });
-        if (error) throw error;
-        setSignupEmail(v.email.trim());
-        setCooldown(60);
-        setDone(true);
+        if (result.error) throw result.error;
+        setCode("");
+        const me = await api("/me");
+        location.replace(me.role === "administrator" ? "/admin" : "/workspace");
       } else {
-        const { error } = await auth().auth.signInWithPassword({
-          email: v.email.trim(),
-          password: v.password,
+        const tokens = await publicAuth("login", {
+          employee_id: employee,
+          password,
         });
-        if (error) {
-          if (error.code === "email_not_confirmed") {
-            setSignupEmail(v.email.trim());
-            setCanResend(true);
-          }
-          throw error;
+        setPassword("");
+        const signed = await client.setSession(tokens);
+        if (signed.error) throw signed.error;
+        const onboarding = await api("/auth/session");
+        const list = await client.mfa.listFactors();
+        if (list.error) throw list.error;
+        const verified = onboarding.factor_id
+          ? list.data.totp.find((f) => f.id === onboarding.factor_id)
+          : list.data.totp[0];
+        if (onboarding.factor_id && !verified)
+          throw Error("Contact your administrator for authenticator recovery.");
+        if (verified) setFactor(verified.id);
+        else {
+          // Clean up interrupted enrollment attempts on this authenticated account.
+          for (const pending of list.data.all.filter(
+            (f) => f.factor_type === "totp" && f.status === "unverified",
+          ))
+            await client.mfa.unenroll({ factorId: pending.id });
+          const enrollment = await client.mfa.enroll({
+            factorType: "totp",
+            issuer: "Nixa Bank",
+          });
+          if (enrollment.error) throw enrollment.error;
+          setQr(enrollment.data.totp.qr_code);
+          setFactor(enrollment.data.id);
         }
-        // The workspace loads its own profile and routes administrators from
-        // there, so the sign-in button never waits on a sleeping API.
-        setNavigating(true);
-        router.replace("/workspace");
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to sign in.");
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Sign-in unavailable. Please try again.",
+      );
+    } finally {
+      setBusy(false);
     }
   }
   return (
     <main className="account">
-      <header className="account-nav"><Brand /><ThemeToggle /></header>
+      <header className="account-nav">
+        <Brand />
+        <ThemeToggle />
+      </header>
       <section>
+        <p>Nixa Bank</p>
         <h1>
-          {done
-            ? (recovering ? "Check your email" : "Registration submitted")
-            : recovering ? "Reset your password"
-            : registering
-              ? "Request workspace access"
-              : "Log in to your workspace"}
+          {recovering
+            ? "Recover your password"
+            : factor
+              ? "Verify your authenticator"
+              : "Employee sign in"}
         </h1>
-        <p>
-          {done
-            ? (recovering ? "If this email is registered, a password reset link will arrive in your inbox." : "Check your inbox to verify your email. Your administrator will review your access request.")
-            : recovering ? "Enter the work email associated with your account."
-            : registering
-              ? "Your administrator reviews each request before granting desk access."
-              : "Use your registered work email to access your desk."}
-        </p>
-        {done ? (
-          <>
-          {!recovering && <button className="button outline" disabled={sending || cooldown > 0} onClick={resend}>{cooldown ? `Resend available in ${cooldown}s` : "Resend verification email"}</button>}
-          {error && <p role="alert">{error}</p>}
-          <Link href="/login" className="button blue">
-            Return to login
-          </Link></>
+        {sent ? (
+          <p role="status">
+            If your account is eligible, a recovery email will arrive in your
+            corporate inbox.
+          </p>
         ) : (
-          <form onSubmit={handleSubmit(submit)}>
-            {registering && (
+          <form onSubmit={submit}>
+            {factor ? (
               <>
+                {qr && (
+                  <>
+                    <p>Scan this code in your authenticator app.</p>
+                    <img
+                      width="200"
+                      height="200"
+                      src={qr}
+                      alt="Authenticator enrollment QR code"
+                    />
+                  </>
+                )}
                 <label>
-                  Full name
+                  Authenticator code
                   <input
-                    autoComplete="name"
-                    {...register("full_name", { required: true })}
+                    autoComplete="one-time-code"
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
                     required
-                    maxLength={120}
                   />
                 </label>
-                <div className="formpair">
-                  <label>
-                    Employee ID
-                    <input
-                      {...register("employee_id")}
-                      required
-                      maxLength={80}
-                    />
-                  </label>
-                  <label>
-                    Department
-                    <input
-                      {...register("department")}
-                      required
-                      maxLength={120}
-                    />
-                  </label>
-                </div>
+              </>
+            ) : (
+              <>
                 <label>
-                  Requested role
-                  <select {...register("requested_role")}>
-                    {Object.entries(roles).map(([k, v]) => (
-                      <option key={k} value={k}>
-                        {v}
-                      </option>
-                    ))}
-                  </select>
+                  Employee ID
+                  <input
+                    autoComplete="username"
+                    required
+                    maxLength={40}
+                    value={employee}
+                    onChange={(e) => setEmployee(e.target.value)}
+                  />
                 </label>
+                {!recovering && (
+                  <label>
+                    Password
+                    <input
+                      type="password"
+                      autoComplete="current-password"
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                  </label>
+                )}
               </>
             )}
-            <label>
-              Work email
-              <input
-                type="email"
-                autoComplete="email"
-                {...register("email")}
-                required
-              />
-            </label>
-            {!recovering && <label>
-              Password
-              <input
-                type="password"
-                autoComplete={registering ? "new-password" : "current-password"}
-                {...register("password")}
-                required
-                minLength={registering ? 12 : 1}
-              />
-            </label>}
-            {registering && (
-              <label>
-                Confirm password
-                <input
-                  type="password"
-                  autoComplete="new-password"
-                  {...register("confirm")}
-                  required
-                />
-              </label>
-            )}
             {error && (
-              <p role="alert" className="notice">
+              <p className="notice" role="alert">
                 {error}
               </p>
             )}
-            {canResend && <button type="button" className="button outline" disabled={sending || cooldown > 0} onClick={resend}>{cooldown ? `Resend available in ${cooldown}s` : "Resend verification email"}</button>}
-            <button className="button blue" disabled={isSubmitting || navigating}>
-              {isSubmitting || navigating
+            <button className="button blue" disabled={busy}>
+              {busy
                 ? "Please wait…"
-                : recovering ? "Send reset link" : registering
-                  ? "Request access"
-                  : "Log in"}
+                : recovering
+                  ? "Send recovery email"
+                  : factor
+                    ? "Verify and continue"
+                    : "Sign in"}
             </button>
-            {slow && !error && (
-              <p className="notice" role="status">
-                Contacting the authentication service…
-              </p>
-            )}
-            {!registering && !recovering && <Link href="/forgot-password">Forgot password?</Link>}
-            <Link href={registering || recovering ? "/login" : "/register"}>
-              {registering || recovering
-                ? "Already registered? Log in"
-                : "Request a workspace account"}
-            </Link>
           </form>
         )}
+        <p>
+          <Link href={recovering ? "/login" : "/forgot-password"}>
+            {recovering ? "Return to sign in" : "Forgot password?"}
+          </Link>
+        </p>
+        <p>Need access? Contact your organization administrator.</p>
       </section>
     </main>
   );

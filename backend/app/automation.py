@@ -6,7 +6,7 @@ import httpx
 from fastapi import Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from . import db
-from .security import manager
+from .security import manager, authorized_write
 from .settings import settings
 
 
@@ -48,7 +48,7 @@ def register(app, prefix):
     def deliver(user=Depends(manager)):
         if not enabled():
             return {"mode": "simulated"}
-        with db.engine().begin() as c:
+        with authorized_write(user,"operations_manager") as c:
             row = db.one(
                 c,
                 "select * from concordat.outbox where org=:org and state='PENDING' order by created_at limit 1 for update skip locked",

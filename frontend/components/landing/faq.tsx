@@ -8,8 +8,8 @@ import { cn } from "../../lib/cn";
 
 const faqs = [
   {
-    q: "How does registration work?",
-    a: "Create an account with your work email and verify the address. The registration then waits as pending until an administrator from your organization reviews it, assigns the appropriate role and approves access. Requesting a role does not grant it automatically.",
+    q: "How do employees get access?",
+    a: "Your organization verifies your employment and eligible role. One administrator requests access and a second reviews it. Once invited, you set your password, enroll your authenticator and sign in with your employee ID.",
   },
   {
     q: "Who approves a financial correction?",
@@ -59,7 +59,7 @@ export default function FAQ() {
             </Reveal>
             <Reveal delay={0.1}>
               <p className="mt-4 max-w-[330px] text-[15px] leading-[1.55] tracking-[-0.01em] text-[#8a8a8a] dark:text-night-muted">
-                Registration, matching, instruments, documents and the limits of the AI. Still curious? Talk to us.
+                Workforce access, matching, instruments, documents and the limits of the AI. Still curious? Talk to us.
               </p>
             </Reveal>
             <Reveal delay={0.15}>

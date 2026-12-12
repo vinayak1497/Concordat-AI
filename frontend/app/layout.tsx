@@ -8,6 +8,7 @@ import "./appearance.css";
 import { appearanceScript } from "../lib/appearance";
 
 export const metadata: Metadata = {
+  referrer: "no-referrer",
   title: "Concordat AI | Trade confirmation and matching",
   description:
     "Bring every trade, confirmation and exception into one intelligent workspace. Extract intelligently. Match precisely. Resolve confidently.",

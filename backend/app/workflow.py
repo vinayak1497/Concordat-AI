@@ -132,10 +132,10 @@ def record_case(c, user, doc, terms, evidence, provider, error=None):
     state = "RESOLVED" if outcome == "MATCHED" else "ASSIGNED"
     owner=doc["owner_id"]
     if state=="ASSIGNED":
-        next_owner=db.one(c,"""select p.id from concordat.profiles p left join concordat.cases a on a.assignee=p.id and a.state<>'RESOLVED'
-           where p.org=:org and p.status='APPROVED' and p.role='analyst'
+        next_owner=db.one(c,"""select p.id from concordat.current_analysts p left join concordat.cases a on a.assignee=p.id and a.state<>'RESOLVED'
+           where p.org=:org
            group by p.id order by count(a.id),(p.id=:owner) desc,p.id limit 1""",org=user["org"],owner=owner)
-        if next_owner: owner=next_owner["id"]
+        owner=next_owner["id"] if next_owner else None
     case = db.one(
         c,
         """insert into concordat.cases(org,document_id,trade_id,assignee,outcome,state,terms,result)

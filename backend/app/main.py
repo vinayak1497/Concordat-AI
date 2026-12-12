@@ -6,6 +6,8 @@ from typing import Literal
 from uuid import UUID
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, Query
 from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, Field
@@ -15,13 +17,13 @@ from .extract import validate_file, extract, tabular
 from .finance import normalize, validate_terms, SCHEMAS, compare
 from .preview import preview
 from .oms import snapshot
-from .security import profile, analyst, manager, admin, desk, approved
+from .security import profile, analyst, manager, desk, approved, authorized_write, require_current_maker
 from .settings import settings
 from .limits import RequestLimits
 from .reports import register
 from . import automation
 from . import admin_views, intake
-from . import policy
+from . import iam, policy, provisioning
 from starlette.concurrency import run_in_threadpool
 
 wake_worker = threading.Event()
@@ -47,10 +49,22 @@ def process_backlog(stop):
         wake_worker.clear()
 
 
+def process_identity_jobs(stop):
+    while not stop.is_set():
+        try:
+            if provisioning.run_one():
+                continue
+        except Exception:
+            logging.getLogger(__name__).error("Identity worker sweep failed")
+        stop.wait(5)
+
+
 @asynccontextmanager
 async def lifespan(app):
     stop = threading.Event()
     worker = threading.Thread(target=process_backlog,args=(stop,),daemon=True)
+    identity_worker = threading.Thread(target=process_identity_jobs,args=(stop,),daemon=True)
+    identity_worker.start()
     worker.start()
     try:
         yield
@@ -72,7 +86,15 @@ P = "/api/v1"
 register(app, P)
 automation.register(app, P)
 admin_views.register(app, P)
+app.include_router(iam.router, prefix=P)
 policy.register(app,P)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request,exc):
+    if request.url.path.startswith(P+"/auth/"):
+        return JSONResponse({"detail":"Check your sign-in information"},422)
+    return await request_validation_exception_handler(request,exc)
 
 
 @app.exception_handler(ValueError)
@@ -105,41 +127,6 @@ def me(with_overview: bool = False, user=Depends(profile)):
     if with_overview and user["status"] == "APPROVED" and user["role"] in ("analyst", "operations_manager", "administrator"):
         return {**user, "overview": overview(user)}
     return user
-
-
-class UserDecision(BaseModel):
-    status: Literal["APPROVED", "REJECTED", "SUSPENDED"]
-    role: Literal["analyst", "operations_manager", "administrator"]
-    reason: str = Field(min_length=3, max_length=500)
-
-
-@app.get(P + "/users")
-def users(user=Depends(admin)):
-    with db.engine().begin() as c:
-        return db.rows(
-            c,
-            "select * from concordat.profiles where org=:org order by created_at desc",
-            org=user["org"],
-        )
-
-
-@app.patch(P + "/users/{id}")
-def manage(id: UUID, body: UserDecision, user=Depends(admin)):
-    if id == user["id"]:
-        raise HTTPException(409, "Another administrator must review your account")
-    with db.engine().begin() as c:
-        row = db.one(
-            c,
-            "update concordat.profiles set status=:status,role=:role where id=:id and org=:org returning *",
-            id=id,
-            org=user["org"],
-            status=body.status,
-            role=body.role,
-        )
-        if not row:
-            raise HTTPException(404, "Account unavailable")
-        db.event(c, user, "account.reviewed", id, **body.model_dump())
-        return row
 
 
 def add_trade(c, user, values, source):
@@ -185,7 +172,7 @@ def sync(
     user=Depends(analyst),
 ):
     source,records=snapshot(offset,count,user["org"])
-    with db.engine().begin() as c:
+    with authorized_write(user,"analyst") as c:
         added = sum(
             add_trade(c, user, terms, source) for terms in records
         )
@@ -195,7 +182,7 @@ def sync(
 
 @app.post(P + "/trades")
 def manual(terms: dict[str, str], user=Depends(analyst)):
-    with db.engine().begin() as c:
+    with authorized_write(user,"analyst") as c:
         added = add_trade(c, user, terms, "Manual entry")
         db.event(c, user, "trade.entered", reference=terms.get("reference"))
     return {"added": added}
@@ -213,7 +200,7 @@ async def import_trades(file: UploadFile, user=Depends(analyst)):
     name, ext, data = await read_upload(file)
     if ext not in (".xlsx", ".csv"):
         raise ValueError("Choose an Excel or CSV file")
-    with db.engine().begin() as c:
+    with authorized_write(user,"analyst") as c:
         added = 0
         for n, t in enumerate(tabular(ext, data), 2):
             try:
@@ -234,7 +221,7 @@ def trades(
     with db.engine().begin() as c:
         return db.rows(
             c,
-            """select t.*,case when r.trade_id is not null then 'CONFIRMED' when exists(select 1 from concordat.cases a where a.trade_id=t.id) then 'RECEIVED' else 'MISSING_CONFIRMATION' end as confirmation_status from concordat.trades t left join concordat.oms_receipts r on t.id=r.trade_id where org=:org and (reference ilike :q or counterparty ilike :q or instrument ilike :q) order by reference limit :limit offset :offset""",
+            """select t.*,case when r.trade_id is not null then 'CONFIRMED' when exists(select 1 from concordat.cases a where a.trade_id=t.id) then 'RECEIVED' else 'MISSING_CONFIRMATION' end as confirmation_status from concordat.trades t left join concordat.oms_receipts r on t.id=r.trade_id where t.org=:org and (reference ilike :q or counterparty ilike :q or instrument ilike :q) order by reference limit :limit offset :offset""",
             org=user["org"],
             q="%" + q + "%",
             limit=limit,
@@ -450,7 +437,7 @@ def propose(id: UUID, body: Proposal, user=Depends(analyst)):
     terms = normalize(body.terms)
     if validate_terms(terms):
         raise ValueError("; ".join(validate_terms(terms)))
-    with db.engine().begin() as c:
+    with authorized_write(user,"analyst") as c:
         case = scope(c, user, id, True)
         if case["state"] in ("RESOLVED", "PENDING_APPROVAL"):
             raise HTTPException(409, "This case cannot accept a proposal")
@@ -497,7 +484,7 @@ class Decision(BaseModel):
 
 @app.post(P + "/cases/{id}/decision")
 def decide(id: UUID, body: Decision, user=Depends(manager)):
-    with db.engine().begin() as c:
+    with authorized_write(user,"operations_manager") as c:
         case = scope(c, user, id, True)
         a = db.one(
             c,
@@ -512,6 +499,8 @@ def decide(id: UUID, body: Decision, user=Depends(manager)):
             raise HTTPException(409, "No current proposal")
         if a["maker"] == user["id"]:
             raise HTTPException(403, "Independent checker required")
+        if body.decision=="APPROVED":
+            require_current_maker(c,user,a)
         db.one(
             c,
             "update concordat.approvals set checker=:uid,decision=:decision,review_note=:reason where id=:id returning id",
@@ -573,7 +562,7 @@ class Action(BaseModel):
 
 @app.post(P + "/cases/{id}/actions")
 def act(id: UUID, body: Action, user=Depends(desk)):
-    with db.engine().begin() as c:
+    with authorized_write(user,"analyst","operations_manager") as c:
         case = scope(c, user, id, True)
         if case["state"] == "PENDING_APPROVAL" or (case["state"] == "RESOLVED") != (
             body.action == "REOPEN"
@@ -590,7 +579,7 @@ def act(id: UUID, body: Action, user=Depends(desk)):
         if body.action == "ASSIGN":
             account = db.one(
                 c,
-                "select id from concordat.profiles where org=:org and id=:uid and status='APPROVED' and role='analyst'",
+                "select id from concordat.current_analysts where org=:org and id=:uid",
                 org=user["org"],
                 uid=body.assignee,
             )
@@ -631,7 +620,7 @@ def act(id: UUID, body: Action, user=Depends(desk)):
 def confirmation(id: UUID, user=Depends(desk)):
     from reportlab.pdfgen.canvas import Canvas
 
-    with db.engine().begin() as c:
+    with authorized_write(user,"analyst","operations_manager") as c:
         case = scope(c, user, id, True)
         if case["state"] != "RESOLVED" or case["outcome"] != "MATCHED":
             raise HTTPException(409, "All mandatory terms must match")
@@ -664,7 +653,7 @@ def confirmation(id: UUID, user=Depends(desk)):
 
 
 @app.get(P + "/audit")
-def audit(user=Depends(approved)):
+def audit(user=Depends(desk)):
     with db.engine().begin() as c:
         return db.rows(
             c,
@@ -681,7 +670,7 @@ def overview(user=Depends(approved)):
         if user["role"] == "administrator":
             return db.one(
                 c,
-                "select count(*) filter(where status='PENDING') as pending,count(*) filter(where status='APPROVED') as active,(select count(*) from concordat.documents where org=:org and state='QUEUED') as queued from concordat.profiles where org=:org",
+                "select count(*) filter(where status='APPROVED') as active,(select count(*) from concordat.access_requests where org=:org and decision='pending') as pending from concordat.profiles where org=:org",
                 org=user["org"],
             ) | {"instruments": len(SCHEMAS)}
         return db.one(

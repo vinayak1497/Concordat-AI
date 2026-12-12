@@ -1,3 +1,5 @@
+import os
+from urllib.parse import urlparse
 from pathlib import Path
 from functools import lru_cache
 from pydantic import Field, HttpUrl, SecretStr
@@ -17,7 +19,7 @@ class Settings(BaseSettings):
     cors_allowed_origins: list[str] = ["http://localhost:3000"]
     storage_external_bucket: str = "external-confirmations"
     storage_generated_bucket: str = "generated-confirmations"
-    storage_signed_url_ttl_seconds: int = Field(300, ge=1, le=3600)
+    storage_signed_url_ttl_seconds: int = Field(60, ge=1, le=300)
     max_upload_mb: int = Field(5, ge=1, le=30)
     max_document_pages: int = Field(20, ge=1, le=100)
     ocr_timeout_seconds: int = 30
@@ -43,15 +45,21 @@ class Settings(BaseSettings):
     matching_min_margin: float = Field(0.1, ge=0, le=1)
     queue_max_attempts: int = Field(3, ge=1, le=10)
     queue_visibility_timeout_seconds: int = 300
-    bootstrap_admin_email: str = ""
+    workforce_org_code: str = "NIXA"
+    workforce_callback: str = "http://localhost:3000/auth/callback"
     n8n_enabled: bool = False
     n8n_events_webhook_url: str = ""
     n8n_webhook_signing_secret: SecretStr = SecretStr("")
     n8n_inbound_signing_secret: SecretStr = SecretStr("")
     webhook_max_clock_skew_seconds: int = Field(300, ge=1, le=600)
-    bootstrap_admin_password: SecretStr = SecretStr("")
+
 
 
 @lru_cache
 def settings():
+    if os.environ.get("CONCORDAT_LOCAL_ONLY")=="1":
+        cfg=Settings(_env_file=None)
+        if any(urlparse(url).hostname not in {"localhost","127.0.0.1","::1"} for url in (str(cfg.supabase_url),cfg.database_url.get_secret_value())):
+            raise RuntimeError("Local verification requires loopback Supabase services")
+        return cfg
     return Settings()

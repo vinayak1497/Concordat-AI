@@ -72,7 +72,7 @@ const resourceItems: NavItem[] = [
   {
     label: "FAQ",
     href: "#faq",
-    description: "Registration, instruments, documents and AI.",
+    description: "Access, instruments, documents and AI.",
     icon: CircleHelp,
   },
   {
@@ -275,15 +275,9 @@ export default function Navbar({ root = "" }: { root?: string }) {
             <span className="mx-1 hidden h-5 w-px bg-black/[0.08] dark:bg-white/[0.08] sm:block" />
             <Link
               href="/login"
-              className="hidden h-9 items-center rounded-full px-3 text-[13px] font-medium text-[#4a4a4a] dark:text-night-body transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.04] hover:text-[#141414] dark:hover:text-night-ink sm:flex"
-            >
-              Log in
-            </Link>
-            <Link
-              href="/register"
               className="group hidden h-10 items-center gap-2 rounded-full bg-[#141414] pl-4 pr-1.5 text-[13px] font-medium tracking-[-0.01em] text-white transition-colors hover:bg-[#2b2b2b] sm:flex"
             >
-              Get started
+              Employee sign in
               <span className="grid h-7 w-7 place-items-center rounded-full bg-white dark:bg-night-card text-[#141414] dark:text-night-ink transition-transform duration-300 group-hover:rotate-45">
                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
               </span>
@@ -316,20 +310,13 @@ export default function Navbar({ root = "" }: { root?: string }) {
                 {menu(platformItems, closeAll)}
                 <p className="lp-mono px-3 pb-1 pt-3 text-[9px] text-[#a4a4a4] dark:text-night-muted">Resources</p>
                 {menu(resourceItems, closeAll)}
-                <div className="mt-2 grid grid-cols-2 gap-2 border-t border-black/[0.06] dark:border-white/[0.06] p-1 pt-3">
+                <div className="mt-2 grid gap-2 border-t border-black/[0.06] dark:border-white/[0.06] p-1 pt-3">
                   <Link
                     href="/login"
                     onClick={closeAll}
-                    className="flex h-11 items-center justify-center rounded-full bg-[#f1f1f1] dark:bg-night-raised text-[13px] font-medium text-[#141414] dark:text-night-ink"
-                  >
-                    Log in
-                  </Link>
-                  <Link
-                    href="/register"
-                    onClick={closeAll}
                     className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#141414] text-[13px] font-medium text-white"
                   >
-                    Get started <ArrowUpRight className="h-3.5 w-3.5" />
+                    Employee sign in <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               </div>

@@ -1,0 +1,82 @@
+[
+  {
+    "employee_id": "NB-ADM-001",
+    "full_name": "Demo Administrator 1",
+    "corporate_email": "admin1@nixa.example",
+    "department": "IT Security",
+    "designation": "IAM Administrator",
+    "employment_status": "active",
+    "joining_date": "2024-01-01",
+    "eligible_roles": "administrator"
+  },
+  {
+    "employee_id": "NB-ADM-002",
+    "full_name": "Demo Administrator 2",
+    "corporate_email": "admin2@nixa.example",
+    "department": "IT Security",
+    "designation": "IAM Administrator",
+    "employment_status": "active",
+    "joining_date": "2024-01-01",
+    "eligible_roles": "administrator"
+  },
+  {
+    "employee_id": "NB003",
+    "full_name": "Priya Shah",
+    "corporate_email": "nb003@nixa.example",
+    "department": "Trade Operations",
+    "designation": "Trade Analyst",
+    "employment_status": "active",
+    "joining_date": "2024-01-02",
+    "eligible_roles": "analyst"
+  },
+  {
+    "employee_id": "NB004",
+    "full_name": "Neha Sharma",
+    "corporate_email": "nb004@nixa.example",
+    "department": "Trade Operations",
+    "designation": "Trade Analyst",
+    "employment_status": "active",
+    "joining_date": "2024-01-02",
+    "eligible_roles": "analyst"
+  },
+  {
+    "employee_id": "NB005",
+    "full_name": "Rahul Patil",
+    "corporate_email": "nb005@nixa.example",
+    "department": "Trade Operations",
+    "designation": "Operations Manager",
+    "employment_status": "active",
+    "joining_date": "2024-01-02",
+    "eligible_roles": "operations_manager"
+  },
+  {
+    "employee_id": "NB006",
+    "full_name": "Rohan Desai",
+    "corporate_email": "nb006@nixa.example",
+    "department": "Marketing",
+    "designation": "Executive",
+    "employment_status": "active",
+    "joining_date": "2024-01-02",
+    "eligible_roles": ""
+  },
+  {
+    "employee_id": "NB007",
+    "full_name": "Aditya Rao",
+    "corporate_email": "nb007@nixa.example",
+    "department": "Trade Operations",
+    "designation": "Trade Analyst",
+    "employment_status": "terminated",
+    "joining_date": "2024-01-02",
+    "eligible_roles": "analyst"
+  },
+  {
+    "employee_id": "NB008",
+    "full_name": "Isha Joshi",
+    "corporate_email": "nb008@nixa.example",
+    "department": "Trade Operations",
+    "designation": "Trade Analyst",
+    "employment_status": "active",
+    "joining_date": "2024-01-02",
+    "eligible_roles": "analyst"
+  }
+]

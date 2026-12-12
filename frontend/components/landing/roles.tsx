@@ -160,13 +160,13 @@ export default function Roles() {
               <RoleShell
                 role="Administrator"
                 title="Administrator"
-                description="Approve registrations, assign roles and review integration, policy and learning configuration."
+                description="Request employee access, independently review changes and investigate security events."
                 icon={UsersRound}
                 color="#635bff"
               >
                 <div className="rounded-lg border border-[#f0f0f0] dark:border-night-line bg-white dark:bg-night-card p-2.5">
                   <div className="flex items-center justify-between">
-                    <MicroLabel>Registration requests</MicroLabel>
+                    <MicroLabel>Employee access requests</MicroLabel>
                     <span className="font-mono text-[9px] font-semibold text-[#141414] dark:text-night-ink">2 pending</span>
                   </div>
                   <div className="mt-2 space-y-1">
@@ -186,7 +186,7 @@ export default function Roles() {
                   </div>
                 </div>
                 <div className="mt-2 flex items-center justify-between rounded-md border border-[#f0f0f0] dark:border-night-line px-2 py-1.5">
-                  <span className="flex items-center gap-1 text-[7px] text-[#7a7a7a] dark:text-night-body"><GitCompareArrows className="h-2.5 w-2.5 text-[#635bff] dark:text-night-blue" /> Learning configuration</span>
+                  <span className="flex items-center gap-1 text-[7px] text-[#7a7a7a] dark:text-night-body"><GitCompareArrows className="h-2.5 w-2.5 text-[#635bff] dark:text-night-blue" /> Security activity</span>
                   <ArrowUpRight className="h-2.5 w-2.5 text-[#b0b0b0] dark:text-night-muted" />
                 </div>
                 <p className="mt-2 flex items-center gap-1 text-[7px] text-[#a4a4a4] dark:text-night-muted"><KeyRound className="h-2.5 w-2.5" /> Role checks run server-side</p>

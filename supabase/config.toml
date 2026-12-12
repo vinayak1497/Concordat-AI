@@ -1,0 +1,44 @@
+project_id = "concordat-workforce-demo"
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+enable_signup = false
+enable_anonymous_sign_ins = false
+jwt_expiry = 900
+minimum_password_length = 15
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+otp_expiry = 1800
+max_frequency = "1m"
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[auth.sms]
+enable_signup = false
+
+[analytics]
+enabled = false
+
+[api]
+port = 55321
+
+[db]
+port = 55322
+shadow_port = 55320
+major_version = 17
+
+[inbucket]
+port = 55324
+
+[auth.email.template.invite]
+subject = "Your workforce account invitation"
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.recovery]
+subject = "Reset your workforce password"
+content_path = "./supabase/templates/recovery.html"

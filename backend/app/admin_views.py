@@ -1,6 +1,6 @@
 from fastapi import Depends, HTTPException
 from . import db
-from .security import admin, manager
+from .security import admin, manager, authorized_write
 from .settings import settings
 from .finance import SCHEMAS
 from .linkage import model
@@ -56,7 +56,7 @@ def register(app, p):
         ]
 
     @app.get(p + "/learning")
-    def learning(user=Depends(admin)):
+    def learning(user=Depends(manager)):
         with db.engine().begin() as c:
             learned = db.one(c,"select weights,report from concordat.desk_models where org=:org",org=user["org"]) or {}
             aliases = db.rows(
@@ -73,7 +73,7 @@ def register(app, p):
 
     @app.post(p + "/learning/{alias}/retire")
     def retire(alias: str, user=Depends(manager)):
-        with db.engine().begin() as c:
+        with authorized_write(user,"operations_manager") as c:
             row = db.one(
                 c,
                 "update concordat.aliases set active=false where org=:org and alias=:alias and active returning alias",

@@ -110,3 +110,13 @@ export function workspacePath(profile: {status: string; role: string | null}) {
     ? "/admin"
     : "/workspace";
 }
+
+export async function publicAuth(action: "login" | "recover" | "accept-invite", body: object) {
+  const response = await send(API_BASE + "/auth/" + action, {method:"POST", cache:"no-store", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  if (response.status === 422 || response.status === 503) {
+    const data = await response.json().catch(()=>({}));
+    if (typeof data.detail === "string") throw Error(data.detail);
+  }
+  if (!response.ok) throw Error(response.status === 429 ? "Too many attempts. Wait a minute and try again." : "Unable to continue. Check your credentials and try again.");
+  return response.json();
+}

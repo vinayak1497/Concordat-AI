@@ -1,0 +1,9 @@
+employee_id,full_name,corporate_email,department,designation,employment_status,joining_date,eligible_roles
+NB001,Arjun Mehta,nb001@nixa.example,IT Security,IAM Administrator,active,2024-01-01,administrator
+NB002,Ananya Rao,nb002@nixa.example,IT Security,IAM Administrator,active,2024-01-01,administrator
+NB003,Priya Shah,nb003@nixa.example,Trade Operations,Trade Analyst,active,2024-01-02,analyst
+NB004,Neha Sharma,nb004@nixa.example,Trade Operations,Trade Analyst,active,2024-01-02,analyst
+NB005,Rahul Patil,nb005@nixa.example,Trade Operations,Operations Manager,active,2024-01-02,operations_manager
+NB006,Rohan Desai,nb006@nixa.example,Marketing,Executive,active,2024-01-02,
+NB007,Aditya Rao,nb007@nixa.example,Trade Operations,Trade Analyst,terminated,2024-01-02,analyst
+NB008,Isha Joshi,nb008@nixa.example,Trade Operations,Trade Analyst,active,2024-01-02,analyst

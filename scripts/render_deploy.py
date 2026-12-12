@@ -6,7 +6,7 @@ from dotenv import dotenv_values
 from pathlib import Path
 
 
-def run(origin, admin_email):
+def run(origin):
     cfg = dotenv_values(Path("Secrets/.env"))
     if Path(".env.local").exists():
         cfg.update(dotenv_values(".env.local"))
@@ -14,11 +14,11 @@ def run(origin, admin_email):
     values = {
         k: v
         for k, v in cfg.items()
-        if k in allowed and v and k != "BOOTSTRAP_ADMIN_PASSWORD"
+        if k in allowed and v
     }
     values.update(
         CORS_ALLOWED_ORIGINS=json.dumps([origin, "http://localhost:3000"]),
-        BOOTSTRAP_ADMIN_EMAIL=admin_email,
+        WORKFORCE_CALLBACK=origin + "/auth/callback",
     )
     args = [
         "render",
@@ -67,6 +67,5 @@ def run(origin, admin_email):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--origin", required=True)
-    p.add_argument("--admin-email", required=True)
     a = p.parse_args()
-    run(a.origin, a.admin_email)
+    run(a.origin)

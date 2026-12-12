@@ -4,30 +4,57 @@ An operations desk for comparing external confirmations with internal trades, in
 
 [Open the platform](https://concordat-ai.vercel.app) · [API reference](https://concordat-ai-api.onrender.com/docs) · [Architecture](docs/SYSTEM_ARCHITECTURE.md)
 
-## Run locally on Windows
+## Local workforce demo on Windows
 
-From the repository root, with the configured services in `Secrets/.env`, start the API in one PowerShell window.
+This checkout uses a closed workforce directory. The hosted site can run a different revision. Use Docker Desktop, Supabase CLI, Python 3.12, uv and Node. The wrapper stages local migrations in an isolated directory and omits the hosted Render keepalive task. Start in the repository root.
 
 ```powershell
 uv venv --python 3.12 .venv
 uv pip install -r backend/requirements-dev.txt
+npm --prefix frontend ci
+. ./scripts/workforce-local.ps1 -Start
+.venv/Scripts/python -m scripts.bootstrap import sample-data/nixa-employees.csv
+.venv/Scripts/python -m scripts.bootstrap commission NB001 NB002
 .venv/Scripts/python -m uvicorn backend.app.main:app --port 8000
 ```
+
+For the Nixa demo with NB-ADM-001 and NB-ADM-002, use a fresh local tenant and substitute the following for the CSV import and commissioning steps. Copy [the sample roster](data/employee_roster.example.json) to the ignored path only if you do not already have a private roster. The importer accepts JSON and CSV.
+
+```powershell
+.venv/Scripts/python -m scripts.bootstrap import data/employee_roster.json
+.venv/Scripts/python -m scripts.bootstrap commission NB-ADM-001 NB-ADM-002
+```
+
+Local Mailpit captures invitations. Keep simulated administrators on loopback with separate browser profiles and separate authenticators. One operator controlling both accounts cannot satisfy production separation of duties. Hosted commissioning requires independent custodians, verified HR identities and a verified restore. Keep the demo roster out of deployments and Git.
 
 In another window, prepare the public configuration and start Next.js.
 
 ```powershell
-.venv/Scripts/python scripts/public_env.py
-cd frontend
-npm ci
-npm run dev
+. ./scripts/workforce-local.ps1 -Frontend
+npm --prefix frontend run dev
 ```
 
-Open http://localhost:3000/login. Supabase verifies the credentials. Approved administrators enter `/admin`, analysts and operations managers enter their role-specific workspace, and pending accounts see their approval status.
+Open [local Mailpit](http://127.0.0.1:55324) and use separate browser profiles for the two invitations. Click Continue securely, choose a unique passphrase of at least 15 characters, then [sign in](http://localhost:3000/login) with the employee number and enroll an authenticator. Commissioning reserves both seats once. To restart, omit the import and commission steps. Stop the stack with `supabase stop --workdir artifacts-local/workforce`.
+
+In Users, NB001 requests analyst access for NB003. NB002 approves in Pending approvals. Reverse the administrators for manager NB005. Activate each employee through Mailpit. NB004 and NB008 remain available for additional joiners. NB006 has no entitlement and NB007 is terminated. For a new joiner, prepare a CSV with the same header and a new employee ID and unique .example mailbox. Import it through the same offline command. Separate multiple eligible roles with a vertical bar. Repeat imports update the same person. Never recycle employee numbers. A reviewed legacy association uses `scripts.bootstrap --org CODE reconcile EMPLOYEE AUTH_UUID` and still requires independent approval.
 
 ## Verification
 
-From the root run `.venv/Scripts/python -m pytest -q backend/tests`. In `frontend`, run `npm test` and `npm run build`. The public browser suite runs with `npx playwright test public.spec.ts` against a running site. The authenticated integration suite provisions a separate synthetic QA desk.
+With the local Supabase stack running and the application servers stopped, run the following from a clean PowerShell window. The integration verifier creates synthetic tenants and uses local Auth, Mailpit, Storage, Postgres, FastAPI and Playwright. It needs Edge and free ports 3187 and 8127. The isolated legacy upgrade uses ports 56320 through 56324.
+
+```powershell
+. ./scripts/workforce-local.ps1
+.venv/Scripts/python -m pytest -q backend/tests
+npm --prefix frontend test
+$env:WORKFORCE_BROWSER = '1'
+.venv/Scripts/python -m scripts.verify_workforce
+.venv/Scripts/python -m scripts.verify_workforce_catalog
+.venv/Scripts/python -m scripts.verify_auth_policy
+./scripts/verify_legacy_upgrade.ps1
+npm --prefix frontend run build
+```
+
+Review the [database map](database.md), [permission matrix](docs/ROLE_PERMISSION_MATRIX.md), [verification matrix](docs/WORKFORCE_ACCEPTANCE.md), [demo](docs/DEMO_GUIDE.md) and [hosted cutover and recovery runbook](docs/SECURITY_MODEL.md).
 
 ## Connected workflows
 

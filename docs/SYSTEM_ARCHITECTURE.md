@@ -5,7 +5,15 @@ The Vercel application uses Supabase Auth for identity and FastAPI for operation
 ```mermaid
 flowchart LR
  Browser --> Next[Next.js on Vercel]
+ HR[Offline directory import] --> PG
  Browser --> Auth[Supabase Auth]
+ API --> Gate[Live HR, role, session and factor checks]
+ Gate --> PG
+ API --> IAM[Independent access reviews]
+ IAM --> Jobs[Transactional provisioning jobs]
+ Jobs --> Worker[Identity worker]
+ Worker --> Auth
+ Auth --> Mail[Local Mailpit or approved SMTP]
  Browser --> API[FastAPI on Render]
  API --> Auth
  API --> PG[(Supabase PostgreSQL)]

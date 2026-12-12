@@ -119,8 +119,7 @@ export default function AiInPostTradePage() {
       </p>
       <p>
         Role-based access, private document storage, versioned trade records and traceable audit history
-        support that boundary. Administrators approve registrations and assign roles; they do not
-        inherit a shortcut around financial approval. Managers cannot approve their own proposals.
+        support that boundary. Two administrators independently review workforce access. Managers cannot approve their own proposals.
         Intelligence can explain a case, but it cannot move it through the control.
       </p>
 

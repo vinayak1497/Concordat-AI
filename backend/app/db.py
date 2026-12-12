@@ -1,8 +1,13 @@
 import json
+from contextvars import ContextVar
 from functools import lru_cache
+
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
+
 from .settings import settings
+
+request_id = ContextVar("request_id", default=None)
 
 
 @lru_cache
@@ -32,14 +37,28 @@ def event(c, user, name, entity=None, **detail):
         text(
             "insert into concordat.events(org,actor,role,event,entity,detail) values(:org,:actor,:role,:name,:entity,cast(:detail as jsonb))"
         ),
-        dict(
-            org=user["org"],
-            actor=user["id"],
-            role=user.get("role") or "pending",
-            name=name,
-            entity=entity,
-            detail=json.dumps(detail, default=str),
-        ),
+        {
+            "org": user["org"],
+            "actor": user["id"],
+            "role": user.get("role") or "pending",
+            "name": name,
+            "entity": entity,
+            "detail": json.dumps(detail, default=str),
+        },
+    )
+
+
+def security_event(c, org, actor, target, event, reason=None):
+    one(
+        c,
+        """insert into concordat.security_events(org,actor,target,event,reason,correlation_id)
+             values(:org,:actor,:target,:event,:reason,:correlation) returning id""",
+        org=org,
+        actor=actor,
+        target=target,
+        event=event,
+        reason=reason,
+        correlation=request_id.get(),
     )
 
 

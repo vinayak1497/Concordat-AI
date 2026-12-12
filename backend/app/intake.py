@@ -7,6 +7,7 @@ from pathlib import Path
 from . import db, services
 from .extract import validate_file, TYPES
 from .settings import settings
+from .security import authorized_write
 
 
 def children(name, data):
@@ -75,7 +76,7 @@ def enqueue(c, user, name, data, queue, container=False):
 
 def ingest(user, name, data, queue):
     attachments = children(name, data)
-    with db.engine().begin() as c:
+    with authorized_write(user,"analyst") as c:
         id, state = enqueue(c, user, name, data, queue, bool(attachments))
         if state == "DUPLICATE":
             return {"state": state}
@@ -83,7 +84,7 @@ def ingest(user, name, data, queue):
             child, _ = enqueue(c, user, filename, content, queue)
             db.one(
                 c,
-                "insert into concordat.document_links values(:parent,:child) on conflict do nothing returning child_id",
+                "insert into concordat.document_links(parent_id,child_id) values(:parent,:child) on conflict do nothing returning child_id",
                 parent=id,
                 child=child,
             )

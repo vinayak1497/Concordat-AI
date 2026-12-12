@@ -1,5 +1,6 @@
 "use client";
 import { TermsEditor } from "./TermsEditor";
+import AccessManagement from "./AccessManagement";
 import PolicyPanel from "./PolicyPanel";
 import {usePathname} from "next/navigation";
 import {workspacePath} from "../lib/api";
@@ -124,9 +125,7 @@ function Desk() {
     [query, setQuery] = useState(""),
     [collapsed, setCollapsed] = useState(false),
     [offset, setOffset] = useState(0),
-    [paste, setPaste] = useState(""),
-    [reason, setReason] = useState(""),
-    [role, setRole] = useState("analyst");
+    [paste, setPaste] = useState("");
   const [entry, setEntry] = useState<Record<string, string>>({
     instrument: "FX Forward",
   });
@@ -137,7 +136,7 @@ function Desk() {
       if (profile.overview) client.setQueryData(["data", "/overview"], profile.overview);
       return profile;
     },
-    retry: false,
+    retry: false, refetchInterval:30000, refetchOnWindowFocus:"always",
   });
   const u = me.data;
   const allowed = u?.status === "APPROVED",
@@ -160,8 +159,8 @@ function Desk() {
     "Matching workbench": casesPath,
     Approvals: casesPath,
     Reports: "/overview",
-    Users: "/users",
-    Activity: "/audit",
+    Users: "/iam?q="+encodeURIComponent(search)+"&offset="+offset,
+    Activity: admin ? "/iam/audit" : "/audit",
   };
   const list = useQuery({
     queryKey: ["data", path[page]],
@@ -172,19 +171,20 @@ function Desk() {
     },
     queryFn: () => api(path[page]),
     enabled: allowed,
-    refetchInterval: (q) => page === "Confirmation inbox"
+    refetchInterval: (q) => page === "Users" ? 15000 : page === "Confirmation inbox"
       ? (q.state.data?.some((row: Row) => row.state === "QUEUED") ? 3000 : 30000) : false,
     retry: false,
   });
   const items = list.data;
   const navigation: Page[] = admin
-    ? ["Overview", "Users", "Policies", "Integrations", "Learning", "Activity"]
+    ? ["Overview", "Users", "Integrations", "Activity"]
     : [
         "Overview",
         "Trade blotter",
         "Confirmation inbox",
         "Matching workbench",
-        ...(mgr ? (["Approvals", "Policies", "Reports"] as Page[]) : []),
+        "Policies",
+        ...(mgr ? (["Approvals", "Reports","Learning"] as Page[]) : []),
         "Activity",
       ];
   async function act(fn: () => Promise<unknown>, message: string) {
@@ -238,8 +238,7 @@ function Desk() {
       }
     } else {
       setItem(r);
-      setReason("");
-      setRole(r.role || r.requested_role || "analyst");
+
     }
   }
   async function upload(files: FileList | File[] | null, internal = false) {
@@ -293,16 +292,14 @@ function Desk() {
   }, [destination, pathname]);
   if (me.isPending || (destination && destination !== pathname))
     return <WorkspaceSkeleton />;
-  if (!u || !allowed)
+  if (me.isError || !u || !allowed)
     return (
       <main className="account">
         <header className="account-nav"><Brand /><ThemeToggle /></header>
         <section>
-          <h1>{u ? label(u.status) + " access" : "Workspace unavailable"}</h1>
+          <h1>Workspace unavailable</h1>
           <p>
-            {u?.status === "PENDING"
-              ? "Your registration is awaiting administrator approval."
-              : String(
+            {String(
                   me.error?.message ||
                     "Contact your administrator to review your access.",
                 )}
@@ -389,6 +386,7 @@ function Desk() {
           {(err || list.error) && (
             <p className="notice" role="alert">
               {err || list.error?.message}
+              {err.includes("Verify your authenticator again") && <Link href="/login"> Sign in again</Link>}
             </p>
           )}
         </div>
@@ -401,61 +399,7 @@ function Desk() {
               <button className="textbtn" onClick={() => setItem(null)}>
                 Back to {page.toLowerCase()}
               </button>
-              {page === "Users" ? (
-                <section className="panel stack">
-                  <h2>{item.full_name}</h2>
-                  <Fields
-                    data={{
-                      email: item.email,
-                      department: item.department,
-                      employee_id: item.employee_id,
-                      status: item.status,
-                      requested_role: item.requested_role,
-                    }}
-                  />
-                  <label>
-                    Authorized role
-                    <select
-                      value={role}
-                      onChange={(e) => setRole(e.target.value)}
-                    >
-                      {Object.entries(roles).map(([k, v]) => (
-                        <option key={k} value={k}>
-                          {v}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Decision reason
-                    <input
-                      value={reason}
-                      onChange={(e) => setReason(e.target.value)}
-                    />
-                  </label>
-                  <div className="toolbar">
-                    {["APPROVED", "REJECTED", "SUSPENDED"].map((status) => (
-                      <button
-                        disabled={reason.length < 3}
-                        className="button outline"
-                        key={status}
-                        onClick={() =>
-                          act(async () => {
-                            await api("/users/" + item.id, "PATCH", {
-                              role,
-                              status,
-                              reason,
-                            });
-                            setItem(null);
-                          }, "Account updated.")
-                        }
-                      >
-                        {label(status)}
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              ) : page === "Trade blotter" ? (
+              {page === "Trade blotter" ? (
                 <section className="panel">
                   <h2>{item.reference}</h2>
                   <Fields
@@ -482,8 +426,14 @@ function Desk() {
             <>
               {list.isPending || loadingDetail ? (
                 <LoadingIndicator label={loadingDetail ? "Loading case details" : "Loading " + page.toLowerCase()} />
+              ) : page === "Users" && items ? (
+                <div className="stack"><label>Search employees<input value={query} onChange={e=>{setQuery(e.target.value);setOffset(0)}}/></label>
+                  <AccessManagement data={items} user={u} act={act}/>
+                  <div className="toolbar"><button disabled={!offset} onClick={()=>setOffset(Math.max(0,offset-100))}>Previous employees</button>
+                  <button disabled={items.employees.length<100} onClick={()=>setOffset(offset+100)}>Next employees</button></div>
+                </div>
               ) : page === "Policies" && items ? (
-                <PolicyPanel key={items.active.version} active={items.active} changes={items.changes} admin={admin} act={act}/>
+                <PolicyPanel key={items.active.version} active={items.active} changes={items.changes} admin={!mgr} act={act}/>
               ) : page === "Integrations" ? (
                 <section className="panel">
                   <Table data={arr} cols={["service", "status"]} />
@@ -703,14 +653,7 @@ function Desk() {
                             }))
                       }
                       cols={
-                        page === "Users"
-                          ? [
-                              "full_name",
-                              "requested_role",
-                              "status",
-                              "department",
-                            ]
-                          : page === "Trade blotter"
+                        page === "Trade blotter"
                             ? [
                                 "reference",
                                 "instrument",
@@ -718,7 +661,7 @@ function Desk() {
                                 "confirmation_status",
                               ]
                             : page === "Activity"
-                              ? ["event", "role", "created_at"]
+                              ? (admin ? ["event","actor_role","actor","target","reason","created_at"] : ["event", "role", "created_at"])
                               : page === "Confirmation inbox"
                                 ? [
                                     "name",
@@ -738,7 +681,6 @@ function Desk() {
                       prepare={page === "Matching workbench" || page === "Approvals" ? r => { void client.prefetchQuery(detailQuery(r)); } : undefined}
                       open={
                         [
-                          "Users",
                           "Trade blotter",
                           "Matching workbench",
                           "Approvals",

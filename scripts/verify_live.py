@@ -1,99 +1,31 @@
-"""Exercise the deployed API in a new synthetic QA desk. Test passwords stay in memory."""
+"""Financial regression using only the workforce verifier's local approved accounts."""
 
+import json
 import time
-import argparse, json, secrets, uuid, os, subprocess, shutil
 from pathlib import Path
+
 import httpx
+
 from backend.app import db
-from backend.app.services import supa
-from backend.app.oms import FLAGSHIP, EXTERNAL
+from backend.app.oms import EXTERNAL, FLAGSHIP
 
 
-def run(base, browser=False):
-    org = uuid.uuid4()
-    users = {}
-    jwt = {}
-    accounts = {}
-    with db.engine().begin() as c:
-        db.one(
-            c,
-            "insert into concordat.organizations(id,name) values(:id,:n) returning id",
-            id=org,
-            n="QA " + str(org),
-        )
-        db.one(c, "select pgmq.create(:q)", q="concordat_" + org.hex)
-    for role in ("administrator", "analyst", "operations_manager"):
-        email = f"{role.replace('_', '-')}.{org.hex[:12]}@example.invalid"
-        pw = secrets.token_urlsafe(28)
-        accounts[role] = {"email": email, "password": pw}
-        info = supa(
-            "/auth/v1/admin/users",
-            "POST",
-            json={
-                "email": email,
-                "password": pw,
-                "email_confirm": True,
-                "user_metadata": {
-                    "application": "concordat",
-                    "requested_role": role,
-                    "employee_id": "SYNTHETIC",
-                    "department": "QA",
-                    "full_name": "Synthetic " + role,
-                },
-            },
-        ).json()
-        with db.engine().begin() as c:
-            db.one(
-                c,
-                "update concordat.profiles set org=:org where id=:id returning id",
-                org=org,
-                id=info["id"],
-            )
-            if role == "administrator":
-                db.one(
-                    c,
-                    "update concordat.profiles set role='administrator',status='APPROVED' where id=:id returning id",
-                    id=info["id"],
-                )
-        jwt[role] = supa(
-            "/auth/v1/token?grant_type=password",
-            "POST",
-            admin=False,
-            json={"email": email, "password": pw},
-        ).json()["access_token"]
-        users[role] = info["id"]
-    client = httpx.Client(timeout=120)
+def verify_trades(client, org, analyst, manager, administrator):
+    headers = {
+        "analyst": analyst,
+        "operations_manager": manager,
+        "administrator": administrator,
+    }
 
     def req(role, path, method="GET", expected=200, **kw):
-        h = {"Authorization": "Bearer " + jwt[role]} if role else {}
-        r = client.request(method, base.rstrip("/") + "/api/v1" + path, headers=h, **kw)
-        if r.status_code != expected:
-            detail = (
-                r.json().get("detail", "")
-                if r.headers.get("content-type", "").startswith("application/json")
-                else "Service returned a non-JSON response"
-            )
+        response = client.request(method, "/api/v1" + path, headers=headers[role], **kw)
+        if response.status_code != expected:
             raise AssertionError(
-                f"{method} {path}: expected {expected}, received {r.status_code}; {str(detail)[:140]}"
+                f"{method} {path} expected {expected}, received {response.status_code}"
             )
-        return r.json()
+        return response.json()
 
     a, m, admin = "analyst", "operations_manager", "administrator"
-    req(None, "/me", expected=401)
-    req(a, "/trades", expected=403)
-    for role in (a, m):
-        req(
-            admin,
-            "/users/" + users[role],
-            "PATCH",
-            json={
-                "role": role,
-                "status": "APPROVED",
-                "reason": "Synthetic integration verification",
-            },
-        )
-    req(admin, "/cases", expected=403)
-    req(a, "/users", expected=403)
     req(a, "/trades/sync?count=4", "POST")
     pdf = Path("sample-data/forward-confirmation.pdf").read_bytes()
 
@@ -108,6 +40,7 @@ def run(base, browser=False):
     def wait_case(name):
         deadline = time.monotonic() + 120
         while time.monotonic() < deadline:
+            req(a, "/queue/drain", "POST")
             cases = req(a, "/cases")
             found = next((item for item in cases if item["name"] == name), None)
             if found:
@@ -129,7 +62,7 @@ def run(base, browser=False):
         flush=True,
     )
     source = req(a, path)["document"]
-    assert client.get(source["url"]).content.startswith(b"%PDF")
+    assert httpx.get(source["url"]).content.startswith(b"%PDF")
     req(m, path + "/confirmation", "POST", expected=409)
     req(
         a,
@@ -185,88 +118,121 @@ def run(base, browser=False):
         json={"decision": "APPROVED", "reason": "Retry"},
     )
     generated = req(a, path + "/confirmation", "POST")
-    assert client.get(generated["url"]).content.startswith(b"%PDF")
+    assert httpx.get(generated["url"]).content.startswith(b"%PDF")
     assert req(m, "/trades?q=CITI")[0]["confirmation_status"] == "CONFIRMED"
     assert req(m, "/overview")["matched"] == 1
     print(
         "Independent approval, rematch, confirmation PDF, OMS receipt and audit verified.",
         flush=True,
     )
-    browser_status = 0
-    unknown=dict(FLAGSHIP, reference="QA-UNIDENTIFIED", counterparty="QA UNRELATED DESK",trade_date="2031-04-01",settlement_date="2031-04-03")
-    req(a,"/documents","POST",files={"file":("unidentified.json",json.dumps(unknown).encode(),"application/json")})
-    missing=wait_case("unidentified.json")
-    assert missing["outcome"]=="UNRECOGNIZED_TRADE" and missing["result"]["risk"]["disputed_amount"] is None
-    print("Unidentified confirmation retained unknown exposure.",flush=True)
-    req(a, "/documents", "POST", files={"file": ("reviewed-reference.json", json.dumps(EXTERNAL).encode(), "application/json")})
-    replay=wait_case("reviewed-reference.json")
+    unknown = dict(
+        FLAGSHIP,
+        reference="QA-UNIDENTIFIED",
+        counterparty="QA UNRELATED DESK",
+        trade_date="2031-04-01",
+        settlement_date="2031-04-03",
+    )
+    req(
+        a,
+        "/documents",
+        "POST",
+        files={
+            "file": (
+                "unidentified.json",
+                json.dumps(unknown).encode(),
+                "application/json",
+            )
+        },
+    )
+    missing = wait_case("unidentified.json")
+    assert (
+        missing["outcome"] == "UNRECOGNIZED_TRADE"
+        and missing["result"]["risk"]["disputed_amount"] is None
+    )
+    print("Unidentified confirmation retained unknown exposure.", flush=True)
+    req(
+        a,
+        "/documents",
+        "POST",
+        files={
+            "file": (
+                "reviewed-reference.json",
+                json.dumps(EXTERNAL).encode(),
+                "application/json",
+            )
+        },
+    )
+    replay = wait_case("reviewed-reference.json")
     assert replay["result"]["identification_method"] == "reviewed_reference"
     assert replay["outcome"] == "UNMATCHED"
-    print("Approved historical identity reused; new disputed economics still detected.", flush=True)
+    print(
+        "Approved historical identity reused; new disputed economics still detected.",
+        flush=True,
+    )
     # Independent executions with known source text and independent maker/checker decisions.
     for i in range(6):
-        booking = dict(FLAGSHIP, reference=f"HELD-{i}", counterparty=f"QA BANK {i}",trade_date=f"2032-02-{10+i}",settlement_date=f"2032-03-{10+i}")
+        booking = dict(
+            FLAGSHIP,
+            reference=f"HELD-{i}",
+            counterparty=f"QA BANK {i}",
+            trade_date=f"2032-02-{10 + i}",
+            settlement_date=f"2032-03-{10 + i}",
+        )
         req(a, "/trades", "POST", json=booking)
         source = dict(booking, settlement_instruction="SSI-AWAITING-VALIDATION")
         name = f"approved-{i}.txt"
-        body = "\n".join(f"{k}: {v}" for k,v in source.items()).encode()
-        req(a, "/documents", "POST", files={"file":(name,body,"text/plain")})
+        body = "\n".join(f"{k}: {v}" for k, v in source.items()).encode()
+        req(a, "/documents", "POST", files={"file": (name, body, "text/plain")})
         reviewed = wait_case(name)
         if i >= 4:
-            hits = sum(reviewed["terms"].get(k)==v for k,v in source.items())
+            hits = sum(reviewed["terms"].get(k) == v for k, v in source.items())
             assert hits == len(source)
-            print(f"Held-out synthetic source extraction: {hits}/{len(source)} exact fields.",flush=True)
-        path = "/cases/"+str(reviewed["id"])
-        req(a,path+"/propose","POST",json={"terms":booking,"trade_id":reviewed["trade_id"],"reason":"Checked source settlement instructions."})
-        req(m,path+"/decision","POST",json={"decision":"APPROVED","reason":"Independently verified booking."})
-    learning = req(admin,"/learning")
-    report = learning["evaluation"]
-    assert report["training_trades"] + report.get("validation_trades",0) + report["held_out_trades"] == 7
-    print("Historical model evaluation:",learning["model"],report,flush=True)
-    from scripts.benchmark_confirmations import benchmark
-    from backend.app.policy import active
-    with db.engine().connect() as c:
-        weights = db.one(c,"select weights from concordat.desk_models where org=:org",org=org)["weights"]
-        thresholds = active(c,org)["policy"]
-    print("Independent 100-trade synthetic benchmark:", benchmark(weights,thresholds),flush=True)
-    if browser:
-        browser_status = subprocess.run(
-            [
-                shutil.which("npm.cmd") or "npm",
-                "run",
-                "e2e",
-                "--",
-                "operations.spec.ts",
-            ],
-            cwd="frontend",
-            env={
-                **os.environ,
-                "CONCORDAT_QA_ACCOUNTS": json.dumps(accounts),
-                "TEST_SITE": os.environ.get(
-                    "TEST_SITE", "https://concordat-ai.vercel.app"
-                ),
+            print(
+                f"Held-out synthetic source extraction: {hits}/{len(source)} exact fields.",
+                flush=True,
+            )
+        path = "/cases/" + str(reviewed["id"])
+        req(
+            a,
+            path + "/propose",
+            "POST",
+            json={
+                "terms": booking,
+                "trade_id": reviewed["trade_id"],
+                "reason": "Checked source settlement instructions.",
             },
-        ).returncode
-    with db.engine().begin() as c:
-        other = db.one(
-            c, "select id from concordat.cases where org<>:org limit 1", org=org
         )
-        if other:
-            req(a, "/cases/" + str(other["id"]), expected=404)
-        db.one(
-            c,
-            "update concordat.profiles set status='SUSPENDED' where org=:org returning id",
-            org=org,
+        req(
+            m,
+            path + "/decision",
+            "POST",
+            json={"decision": "APPROVED", "reason": "Independently verified booking."},
         )
-    req(a, "/trades", expected=403)
-    print("QA accounts suspended. QA desk:", org)
-    if browser_status:
-        raise SystemExit(browser_status)
+    learning = req(m, "/learning")
+    report = learning["evaluation"]
+    assert (
+        report["training_trades"]
+        + report.get("validation_trades", 0)
+        + report["held_out_trades"]
+        == 7
+    )
+    print("Historical model evaluation:", learning["model"], report, flush=True)
+    from backend.app.policy import active
+    from scripts.benchmark_confirmations import benchmark
+
+    with db.engine().connect() as c:
+        weights = db.one(
+            c, "select weights from concordat.desk_models where org=:org", org=org
+        )["weights"]
+        thresholds = active(c, org)["policy"]
+    print(
+        "Independent 100-trade synthetic benchmark:",
+        benchmark(weights, thresholds),
+        flush=True,
+    )
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser()
-    p.add_argument("--api", required=True)
-    p.add_argument("--browser", action="store_true")
-    args = p.parse_args()
-    run(args.api, args.browser)
+    from scripts.verify_workforce import run
+
+    run()

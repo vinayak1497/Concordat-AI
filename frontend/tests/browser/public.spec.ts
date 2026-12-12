@@ -4,10 +4,10 @@ test("desktop landing leads to workspace login", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: /Every Trade\.\s*in Concordat/i }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Log in",exact:true }).first().click();
+  await page.getByRole("link", { name: "Employee sign in",exact:true }).first().click();
   await expect(page).toHaveURL(/\/login$/);
 });
-test("mobile registration and protected redirect", async ({ page }) => {
+test("mobile employee sign-in and protected redirect", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   expect(
@@ -15,18 +15,19 @@ test("mobile registration and protected redirect", async ({ page }) => {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBeTruthy();
-  await page.getByRole("link", { name: "Start for free" }).first().click();
-  await expect(page.getByLabel("Requested role")).toBeVisible();
+  await page.getByRole("link", { name: "Employee sign in" }).first().click();
+  await expect(page.getByLabel("Employee ID")).toBeVisible();
+  await expect(page.getByRole("combobox")).toHaveCount(0);
   await page.goto("/admin");
   await expect(page).toHaveURL(/login/);
-  await expect(page.getByLabel("Work email")).toBeVisible();
+  await expect(page.getByLabel("Employee ID")).toBeVisible();
 });
 
 test("password recovery and invalid verification links have a way back", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("link", {name: "Forgot password?"}).click();
-  await expect(page.getByLabel("Work email")).toBeVisible();
-  await expect(page.getByRole("button", {name: "Send reset link"})).toBeVisible();
+  await expect(page.getByLabel("Employee ID")).toBeVisible();
+  await expect(page.getByRole("button", {name: "Send recovery email"})).toBeVisible();
   await expect(page.locator('input[type="password"]')).toHaveCount(0);
   await page.goto("/auth/callback#error=access_denied&error_code=otp_expired");
   await expect(page.locator('p[role="alert"].notice')).toContainText("expired");

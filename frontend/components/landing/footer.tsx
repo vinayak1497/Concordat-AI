@@ -46,8 +46,7 @@ const groups = [
     links: [
       ["Roles", "#roles"],
       ["Automations", "#automations"],
-      ["Log in", "/login"],
-      ["Get started", "/register"],
+      ["Employee sign in", "/login"],
     ],
   },
 ] as const;
@@ -70,7 +69,7 @@ export default function Footer({ root = "" }: { root?: string }) {
           <div className="lp-footer-cta relative overflow-hidden p-6 sm:p-9 lg:p-12">
             <div className="grid items-center gap-8 lg:grid-cols-[1fr_300px] lg:gap-10">
               <div>
-                <Eyebrow number="12" label="Get started" />
+                <Eyebrow number="12" label="Employee sign in" />
                 <h2 className="lp-h2 mt-4 max-w-[600px] text-[#141414] dark:text-night-ink">
                   Bring every trade
                   <br />
@@ -80,11 +79,11 @@ export default function Footer({ root = "" }: { root?: string }) {
                   Extract intelligently. Match precisely. Resolve confidently.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-2.5">
-                  <CtaLink href="/register" variant="primary" size="lg">Get Started</CtaLink>
+                  <CtaLink href="/login" variant="primary" size="lg">Employee sign in</CtaLink>
                   <CtaLink href="/login" variant="secondary" size="lg" arrow={false}>Login</CtaLink>
                 </div>
                 <p className="mt-4 flex items-center gap-1.5 text-[10px] text-[#a4a4a4] dark:text-night-muted">
-                  <ShieldCheck className="h-3 w-3 text-[#12a150] dark:text-night-green" /> Administrator-approved registration. Human-controlled financial approvals.
+                  <ShieldCheck className="h-3 w-3 text-[#12a150] dark:text-night-green" /> Independently approved workforce access. Human-controlled financial approvals.
                 </p>
               </div>
 

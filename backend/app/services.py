@@ -32,7 +32,7 @@ def supa(path, method="GET", *, admin=True, bearer=None, **kwargs):
     except httpx.HTTPError:
         raise HTTPException(503, "Supabase is unavailable")
     if not response.is_success:
-        if not admin and response.status_code in (400, 401, 403):
+        if not admin and response.status_code in (400, 401, 403, 422):
             raise HTTPException(401, "Please sign in again")
         raise HTTPException(
             503, "Supabase request failed (" + str(response.status_code) + ")"

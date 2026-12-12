@@ -22,3 +22,5 @@ artifacts-local/
 
 
 .vercel
+
+/data/employee_roster.json

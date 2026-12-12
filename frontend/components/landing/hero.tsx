@@ -270,8 +270,8 @@ export default function Hero() {
           transition={{ duration: 0.7, delay: 0.55, ease }}
           className="mt-8 flex flex-wrap items-center justify-center gap-2.5"
         >
-          <CtaLink href="/register" variant="primary" size="lg">
-            Start for free
+          <CtaLink href="/login" variant="primary" size="lg">
+            Employee sign in
           </CtaLink>
           <CtaLink href="#contact" variant="secondary" size="lg">
             Book a walkthrough

@@ -2,6 +2,11 @@
 
 ```mermaid
 erDiagram
+ ORGANIZATIONS ||--o{ EMPLOYEE_DIRECTORY : employs
+ EMPLOYEE_DIRECTORY ||--o| PROFILES : identifies
+ EMPLOYEE_DIRECTORY ||--o{ ACCESS_REQUESTS : targets
+ ACCESS_REQUESTS ||--o| PROVISIONING_JOBS : authorizes
+ ORGANIZATIONS ||--o{ SECURITY_EVENTS : logs
  ORGANIZATIONS ||--o{ PROFILES : scopes
  ORGANIZATIONS ||--o{ TRADES : owns
  PROFILES ||--o{ DOCUMENTS : uploads
