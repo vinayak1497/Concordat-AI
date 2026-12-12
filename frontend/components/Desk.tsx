@@ -3,7 +3,7 @@ import { TermsEditor } from "./TermsEditor";
 import AccessManagement from "./AccessManagement";
 import PolicyPanel from "./PolicyPanel";
 import {usePathname} from "next/navigation";
-import {workspacePath} from "../lib/api";
+import {iamQuery, workspacePath} from "../lib/api";
 import { useState, useEffect, useRef } from "react";
 import {
   QueryClient,
@@ -112,6 +112,12 @@ const icons = {
   Activity: History,
 };
 type Page = keyof typeof icons;
+const emptyIamFilters = {
+  department: "",
+  designation: "",
+  employment: "",
+  access: "",
+};
 function Desk() {
   const pathname = usePathname();
   const client = useQueryClient();
@@ -125,6 +131,7 @@ function Desk() {
     [query, setQuery] = useState(""),
     [collapsed, setCollapsed] = useState(false),
     [offset, setOffset] = useState(0),
+    [iamFilters, setIamFilters] = useState(emptyIamFilters),
     [paste, setPaste] = useState("");
   const [entry, setEntry] = useState<Record<string, string>>({
     instrument: "FX Forward",
@@ -148,6 +155,7 @@ function Desk() {
     return () => clearTimeout(timer);
   }, [query]);
   const casesPath = search ? "/cases" : "/cases?summary=true";
+  const iamPath = iamQuery(search, offset, iamFilters);
   const path: Record<Page, string> = {
     Integrations: "/integrations",
     Policies: "/policies",
@@ -159,7 +167,7 @@ function Desk() {
     "Matching workbench": casesPath,
     Approvals: casesPath,
     Reports: "/overview",
-    Users: "/iam?q="+encodeURIComponent(search)+"&offset="+offset,
+    Users: iamPath,
     Activity: admin ? "/iam/audit" : "/audit",
   };
   const list = useQuery({
@@ -212,6 +220,7 @@ function Desk() {
     setQuery("");
     setSearch("");
     setOffset(0);
+    setIamFilters(emptyIamFilters);
   }
   function detailQuery(row: Row) {
     return {
@@ -428,7 +437,16 @@ function Desk() {
                 <LoadingIndicator label={loadingDetail ? "Loading case details" : "Loading " + page.toLowerCase()} />
               ) : page === "Users" && items ? (
                 <div className="stack"><label>Search employees<input value={query} onChange={e=>{setQuery(e.target.value);setOffset(0)}}/></label>
-                  <AccessManagement data={items} user={u} act={act}/>
+                  <AccessManagement
+                    data={items}
+                    user={u}
+                    filters={iamFilters}
+                    onFilter={(key, value) => {
+                      setIamFilters((current) => ({ ...current, [key]: value }));
+                      setOffset(0);
+                    }}
+                    act={act}
+                  />
                   <div className="toolbar"><button disabled={!offset} onClick={()=>setOffset(Math.max(0,offset-100))}>Previous employees</button>
                   <button disabled={items.employees.length<100} onClick={()=>setOffset(offset+100)}>Next employees</button></div>
                 </div>

@@ -13,6 +13,12 @@ type Employee = {
   eligible_roles: Role[];
   role: Role | null;
   status: string | null;
+  access_status: string;
+  access_granted_at: string | null;
+  activated_at: string | null;
+  invitation_accepted_at: string | null;
+  last_sign_in_at: string | null;
+  mfa_enrolled: boolean;
 };
 type Request = {
   id: string;
@@ -31,8 +37,15 @@ type Request = {
   expires_at: string;
   review_note: string | null;
 };
+type Filters = {
+  department: string;
+  designation: string;
+  employment: string;
+  access: string;
+};
 type Data = {
   employees: Employee[];
+  facets: { departments: string[]; designations: string[] };
   requests: Request[];
   exceptions: {
     id: string;
@@ -45,24 +58,54 @@ type Data = {
 type Props = {
   data: Data;
   user: { id: string; employee_directory_id: string };
+  filters: Filters;
+  onFilter: (key: keyof Filters, value: string) => void;
   act: (fn: () => Promise<unknown>, message: string) => Promise<void>;
 };
+const tabs = [
+  "Employee Directory",
+  "Application Users",
+  "My Requests",
+  "Pending Approvals",
+  "Request History",
+  "Exceptions",
+];
+const accessStates = [
+  "APPROVED",
+  "PENDING_ACTIVATION",
+  "SUSPENDED",
+  "REVOKED",
+  "QUARANTINED",
+  "NOT_PROVISIONED",
+];
+function when(value: string | null) {
+  return value ? new Date(value).toLocaleString() : "—";
+}
 const names: Record<string, string> = {
-  provision: "Grant access",
+  provision: "Provision access",
   role_change: "Change role",
   reactivate: "Reactivate",
   sensitive_recovery: "Reset authenticator",
   suspend: "Suspend immediately",
 };
-export default function AccessManagement({ data, user, act }: Props) {
+export default function AccessManagement({
+  data,
+  user,
+  filters,
+  onFilter,
+  act,
+}: Props) {
   const [selected, setSelected] = useState(""),
     [action, setAction] = useState("provision"),
     [role, setRole] = useState<Role | "">(""),
     [reason, setReason] = useState(""),
-    [tab, setTab] = useState("Directory");
+    [tab, setTab] = useState("Employee Directory");
   const employee = data.employees.find((e) => e.id === selected);
+  const accounts = data.employees.filter(
+    (e) => e.access_status !== "NOT_PROVISIONED",
+  );
   function actionsFor(e: Employee) {
-    if (!e.role) return ["provision"];
+    if (!e.status) return ["provision"];
     const actions: string[] = [];
     if (e.status === "APPROVED" || e.status === "PENDING_ACTIVATION")
       actions.push("suspend");
@@ -100,9 +143,9 @@ export default function AccessManagement({ data, user, act }: Props) {
     }, "Access decision recorded.");
   }
   const queue = data.requests.filter((r) =>
-    tab === "My requests"
+    tab === "My Requests"
       ? r.maker === user.id
-      : tab === "Pending approvals"
+      : tab === "Pending Approvals"
         ? r.decision === "pending" &&
           r.maker !== user.id &&
           r.employee !== user.employee_directory_id
@@ -111,13 +154,7 @@ export default function AccessManagement({ data, user, act }: Props) {
   return (
     <section className="stack">
       <div className="toolbar">
-        {[
-          "Directory",
-          "My requests",
-          "Pending approvals",
-          "Request history",
-          "Exceptions",
-        ].map((t) => (
+        {tabs.map((t) => (
           <button
             className="button outline"
             aria-pressed={tab === t}
@@ -179,8 +216,106 @@ export default function AccessManagement({ data, user, act }: Props) {
             </p>
           ))}
         </div>
-      ) : tab === "Directory" ? (
+      ) : tab === "Application Users" ? (
+        <div className="panel stack">
+          <h2>Application users</h2>
+          <p>
+            Provisioned identities in this workspace. Access state, authenticator
+            enrollment and sign-in activity are recorded per employee.
+          </p>
+          {!accounts.length ? (
+            <p>No application users match the current filters.</p>
+          ) : (
+            <div className="wrap">
+              <table className="datatable">
+                <thead>
+                  <tr>
+                    <th>Employee ID</th>
+                    <th>Name</th>
+                    <th>Corporate email</th>
+                    <th>Role</th>
+                    <th>Access</th>
+                    <th>MFA</th>
+                    <th>Access granted</th>
+                    <th>Last sign-in</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {accounts.map((e) => (
+                    <tr key={e.id}>
+                      <td>{e.employee_id}</td>
+                      <td>{e.full_name}</td>
+                      <td>{e.corporate_email}</td>
+                      <td>{e.role ? roles[e.role] : "Unassigned"}</td>
+                      <td>{e.access_status.replaceAll("_", " ")}</td>
+                      <td>{e.mfa_enrolled ? "Enrolled" : "Not enrolled"}</td>
+                      <td>{when(e.access_granted_at)}</td>
+                      <td>{when(e.last_sign_in_at)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      ) : tab === "Employee Directory" ? (
         <>
+          <div className="toolbar" style={{ alignItems: "end" }}>
+            <label>
+              Department
+              <select
+                value={filters.department}
+                onChange={(e) => onFilter("department", e.target.value)}
+              >
+                <option value="">All departments</option>
+                {data.facets.departments.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Designation
+              <select
+                value={filters.designation}
+                onChange={(e) => onFilter("designation", e.target.value)}
+              >
+                <option value="">All designations</option>
+                {data.facets.designations.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Employment
+              <select
+                value={filters.employment}
+                onChange={(e) => onFilter("employment", e.target.value)}
+              >
+                <option value="">All employment states</option>
+                <option value="active">Active</option>
+                <option value="on_leave">On leave</option>
+                <option value="terminated">Terminated</option>
+              </select>
+            </label>
+            <label>
+              Access
+              <select
+                value={filters.access}
+                onChange={(e) => onFilter("access", e.target.value)}
+              >
+                <option value="">All access states</option>
+                {accessStates.map((s) => (
+                  <option key={s} value={s}>
+                    {s.replaceAll("_", " ")}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
           <div className="panel stack">
             <label>
               Employee
@@ -211,7 +346,16 @@ export default function AccessManagement({ data, user, act }: Props) {
                 </p>
                 <p>
                   Employment {employee.employment_status} · Workspace{" "}
-                  {employee.status || "No account"}
+                  {employee.status || "No account"} · MFA{" "}
+                  {employee.status
+                    ? employee.mfa_enrolled
+                      ? "enrolled"
+                      : "not enrolled"
+                    : "not applicable"}
+                </p>
+                <p>
+                  Access granted {when(employee.access_granted_at)} · Last
+                  sign-in {when(employee.last_sign_in_at)}
                 </p>
                 <p>
                   Current role{" "}
@@ -344,7 +488,7 @@ export default function AccessManagement({ data, user, act }: Props) {
               {r.error_code && (
                 <p className="notice">{r.error_code.replaceAll("_", " ")}</p>
               )}
-              {tab === "Pending approvals" && (
+              {tab === "Pending Approvals" && (
                 <div className="toolbar">
                   {[true, false].map((accept) => (
                     <button
@@ -367,7 +511,7 @@ export default function AccessManagement({ data, user, act }: Props) {
                   ))}
                 </div>
               )}
-              {tab === "My requests" && r.decision === "pending" && (
+              {tab === "My Requests" && r.decision === "pending" && (
                 <button
                   className="button outline"
                   disabled={reason.trim().length < 5}

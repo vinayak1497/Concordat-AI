@@ -110,6 +110,25 @@ export function workspacePath(profile: {status: string; role: string | null}) {
     ? "/admin"
     : "/workspace";
 }
+export function iamQuery(
+  q: string,
+  offset: number,
+  filters: {
+    department: string;
+    designation: string;
+    employment: string;
+    access: string;
+  },
+) {
+  return (
+    "/iam?" +
+    new URLSearchParams({
+      q,
+      offset: String(offset),
+      ...filters,
+    }).toString()
+  );
+}
 
 export async function publicAuth(action: "login" | "recover" | "accept-invite", body: object) {
   const response = await send(API_BASE + "/auth/" + action, {method:"POST", cache:"no-store", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});

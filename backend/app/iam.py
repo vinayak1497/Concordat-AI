@@ -268,7 +268,13 @@ def expire(c, org):
 
 @router.get("/iam")
 def dashboard(
-    q: str = Query("", max_length=80), offset: int = Query(0, ge=0), user=Depends(admin)
+    q: str = Query("", max_length=120),
+    department: str = Query("", max_length=120),
+    designation: str = Query("", max_length=120),
+    employment: str = Query("", max_length=20),
+    access: str = Query("", max_length=20),
+    offset: int = Query(0, ge=0),
+    user=Depends(admin),
 ):
     with db.engine().begin() as c:
         org = user["org"]
@@ -276,12 +282,44 @@ def dashboard(
         employees = db.rows(
             c,
             """select e.id,e.employee_id,e.full_name,e.corporate_email,e.department,e.designation,e.employment_status,e.eligible_roles,
-            p.status,p.role from concordat.employee_directory e left join concordat.profiles p on p.employee_directory_id=e.id
-            where e.org=:org and (e.employee_id ilike :q or e.full_name ilike :q) order by e.employee_id limit 100 offset :offset""",
+            p.status,p.role,p.access_granted_at,p.activated_at,p.invitation_accepted_at,
+            coalesce(p.status,'NOT_PROVISIONED') as access_status,
+            u.last_sign_in_at,
+            exists(select 1 from auth.mfa_factors f where f.user_id=p.id and f.factor_type='totp' and f.status='verified') as mfa_enrolled
+            from concordat.employee_directory e left join concordat.profiles p on p.employee_directory_id=e.id
+            left join auth.users u on u.id=p.id
+            where e.org=:org and (e.employee_id ilike :q or e.full_name ilike :q or e.corporate_email ilike :q)
+            and (:department='' or e.department=:department)
+            and (:designation='' or e.designation=:designation)
+            and (:employment='' or e.employment_status=:employment)
+            and (:access='' or coalesce(p.status,'NOT_PROVISIONED')=:access)
+            order by e.employee_id limit 100 offset :offset""",
             org=org,
             offset=offset,
             q="%" + q + "%",
+            department=department.strip(),
+            designation=designation.strip(),
+            employment=employment.strip(),
+            access=access.strip().upper(),
         )
+        facets = {
+            "departments": [
+                row["department"]
+                for row in db.rows(
+                    c,
+                    "select distinct department from concordat.employee_directory where org=:org order by department",
+                    org=org,
+                )
+            ],
+            "designations": [
+                row["designation"]
+                for row in db.rows(
+                    c,
+                    "select distinct designation from concordat.employee_directory where org=:org order by designation",
+                    org=org,
+                )
+            ],
+        }
         requests = db.rows(
             c,
             """select r.*,e.employee_id,e.full_name,p.employee_id as maker_number,k.employee_id as checker_number,j.state as execution,j.error_code
@@ -309,6 +347,7 @@ def dashboard(
         )
     return {
         "employees": employees,
+        "facets": facets,
         "requests": requests,
         "exceptions": exceptions,
         "quarantine": quarantine,

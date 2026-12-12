@@ -176,7 +176,10 @@ export default function Account({
             {recovering ? "Return to sign in" : "Forgot password?"}
           </Link>
         </p>
-        <p>Need access? Contact your organization administrator.</p>
+        <p>
+          Access to Concordat AI is restricted to authorized organizational
+          employees. Contact your administrator if you require access.
+        </p>
       </section>
     </main>
   );
