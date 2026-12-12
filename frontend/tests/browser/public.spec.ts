@@ -23,6 +23,14 @@ test("mobile employee sign-in and protected redirect", async ({ page }) => {
   await expect(page.getByLabel("Employee ID")).toBeVisible();
 });
 
+test("landing uses enterprise access language only", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Access workspace" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Contact administrator" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Book a walkthrough" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Get started|Start for free/i })).toHaveCount(0);
+});
+
 test("password recovery and invalid verification links have a way back", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("link", {name: "Forgot password?"}).click();

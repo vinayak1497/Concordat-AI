@@ -46,6 +46,7 @@ const groups = [
     links: [
       ["Roles", "#roles"],
       ["Automations", "#automations"],
+      ["Contact administrator", "#contact"],
       ["Employee sign in", "/login"],
     ],
   },
@@ -80,7 +81,7 @@ export default function Footer({ root = "" }: { root?: string }) {
                 </p>
                 <div className="mt-6 flex flex-wrap gap-2.5">
                   <CtaLink href="/login" variant="primary" size="lg">Employee sign in</CtaLink>
-                  <CtaLink href="/login" variant="secondary" size="lg" arrow={false}>Login</CtaLink>
+                  <CtaLink href="/login" variant="secondary" size="lg" arrow={false}>Access workspace</CtaLink>
                 </div>
                 <p className="mt-4 flex items-center gap-1.5 text-[10px] text-[#a4a4a4] dark:text-night-muted">
                   <ShieldCheck className="h-3 w-3 text-[#12a150] dark:text-night-green" /> Independently approved workforce access. Human-controlled financial approvals.

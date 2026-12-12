@@ -275,6 +275,12 @@ export default function Navbar({ root = "" }: { root?: string }) {
             <span className="mx-1 hidden h-5 w-px bg-black/[0.08] dark:bg-white/[0.08] sm:block" />
             <Link
               href="/login"
+              className="hidden h-10 items-center gap-1.5 rounded-full border border-black/[0.08] dark:border-white/[0.08] px-4 text-[13px] font-medium tracking-[-0.01em] text-[#3d3d3d] dark:text-night-ink transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.04] lg:flex"
+            >
+              Access workspace
+            </Link>
+            <Link
+              href="/login"
               className="group hidden h-10 items-center gap-2 rounded-full bg-[#141414] pl-4 pr-1.5 text-[13px] font-medium tracking-[-0.01em] text-white transition-colors hover:bg-[#2b2b2b] sm:flex"
             >
               Employee sign in
@@ -311,6 +317,13 @@ export default function Navbar({ root = "" }: { root?: string }) {
                 <p className="lp-mono px-3 pb-1 pt-3 text-[9px] text-[#a4a4a4] dark:text-night-muted">Resources</p>
                 {menu(resourceItems, closeAll)}
                 <div className="mt-2 grid gap-2 border-t border-black/[0.06] dark:border-white/[0.06] p-1 pt-3">
+                  <Link
+                    href="/login"
+                    onClick={closeAll}
+                    className="flex h-11 items-center justify-center gap-1.5 rounded-full border border-black/[0.08] dark:border-white/[0.08] text-[13px] font-medium text-[#141414] dark:text-night-ink"
+                  >
+                    Access workspace
+                  </Link>
                   <Link
                     href="/login"
                     onClick={closeAll}
