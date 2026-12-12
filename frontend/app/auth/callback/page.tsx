@@ -4,6 +4,7 @@ import Link from "next/link";
 import Brand from "../../../components/Brand";
 import ThemeToggle from "../../../components/ui/sun-moon-theme-toggle";
 import { api, auth, publicAuth } from "../../../lib/api";
+import { screenNewPassword } from "../../../lib/passwords";
 
 export default function Callback() {
   const [action, setAction] = useState<"invite" | "recovery" | null>(null),
@@ -72,6 +73,7 @@ export default function Callback() {
     }
     setBusy(true);
     try {
+      await screenNewPassword(password);
       const client = auth().auth;
       if (factor) {
         const challenge = await client.mfa.challengeAndVerify({
