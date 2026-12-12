@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import Brand from "./Brand";
+import { screenNewPassword } from "../lib/passwords";
 import ThemeToggle from "./ui/sun-moon-theme-toggle";
 import { auth, roles, warmApi } from "../lib/api";
 type Values = {
@@ -78,6 +79,7 @@ export default function Account({
       }
       if (registering) {
         if (v.confirm !== v.password) throw Error("Passwords must match.");
+        await screenNewPassword(v.password);
         const { error } = await auth().auth.signUp({
           email: v.email.trim(),
           password: v.password,
@@ -203,7 +205,7 @@ export default function Account({
                 autoComplete={registering ? "new-password" : "current-password"}
                 {...register("password")}
                 required
-                minLength={registering ? 12 : 1}
+                minLength={registering ? 15 : 1}
               />
             </label>}
             {registering && (

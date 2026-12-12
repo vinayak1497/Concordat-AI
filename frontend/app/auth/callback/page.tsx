@@ -4,6 +4,7 @@ import Link from "next/link";
 import Brand from "../../../components/Brand";
 import ThemeToggle from "../../../components/ui/sun-moon-theme-toggle";
 import { auth } from "../../../lib/api";
+import { screenNewPassword } from "../../../lib/passwords";
 
 type Action = "signup" | "recovery";
 export default function Callback() {
@@ -72,14 +73,15 @@ export default function Callback() {
         setBusy(true);
         setError("");
         try {
+          await screenNewPassword(password);
           const {error} = await auth().auth.updateUser({password});
           if (error) throw error;
           location.replace("/workspace");
         } catch (e) {setError(e instanceof Error ? e.message : "Could not update password.");}
         finally {setBusy(false);}
       }}>
-        <label>New password<input name="password" type="password" autoComplete="new-password" minLength={12} required /></label>
-        <label>Confirm new password<input name="confirm" type="password" autoComplete="new-password" minLength={12} required /></label>
+        <label>New password<input name="password" type="password" autoComplete="new-password" minLength={15} required /></label>
+        <label>Confirm new password<input name="confirm" type="password" autoComplete="new-password" minLength={15} required /></label>
         <button className="button blue" disabled={busy}>Save new password</button>
       </form> : action ? <button className="button blue" onClick={verify} disabled={busy}>
         {busy ? "Verifying…" : action === "recovery" ? "Continue to password reset" : "Verify email"}
